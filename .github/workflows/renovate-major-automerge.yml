@@ -59,8 +59,13 @@ jobs:
         run: |
           url=""
           for i in $(seq 1 40); do
-            url=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq '.[].body' 2>/dev/null \
-              | grep -oiE 'https://[a-z0-9.-]+--[a-z0-9-]+\.web\.app' | tail -1 || true)
+            # Only trust the Firebase preview bot's own comments (an external
+            # commenter cannot post as github-actions[bot]), and anchor the URL
+            # to this project's preview channel for this PR. A spoofed comment
+            # therefore cannot feed a look-alike host into the merge gate.
+            url=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+              --jq '.[] | select(.user.login=="github-actions[bot]") | .body' 2>/dev/null \
+              | grep -oiE "https://shedeploys-dev--pr${PR}-[a-z0-9-]+\.web\.app" | tail -1 || true)
             if [ -n "$url" ]; then break; fi
             echo "Preview not ready yet (attempt $i)..."
             sleep 15
