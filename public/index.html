@@ -99,6 +99,34 @@
   }
   .socials a:hover{color:var(--text);border-color:var(--border-glow);transform:translateY(-2px);box-shadow:0 8px 28px -12px var(--a2)}
 
+  /* hero entrance — prompt -> headline -> tagline -> links rise in on load.
+     Opt-in under no-preference so reduced-motion users get the static page;
+     `both` fill keeps the final (visible) state, so nothing is left hidden. */
+  @keyframes rise-in{from{opacity:0;transform:translateY(22px)}}
+  @media (prefers-reduced-motion: no-preference){
+    .hero-anim{animation:rise-in .7s cubic-bezier(.2,.7,.2,1) both}
+    nav.hero-anim{animation-duration:.6s}
+    .prompt.hero-anim{animation-delay:.05s}
+    h1.hero-anim{animation-delay:.16s}
+    .tagline.hero-anim{animation-delay:.30s}
+    .socials.hero-anim{animation-delay:.44s}
+  }
+
+  /* cards reveal on scroll — each card fades + lifts as it enters the viewport.
+     Scroll-driven and decorative, so it's progressive enhancement: gated behind
+     @supports + no-preference. Unsupported browsers / reduced motion just show
+     the cards. Entry range only, so content never fades back out on scroll. */
+  @keyframes card-rise{from{opacity:0;transform:translateY(30px) scale(.97)}}
+  @media (prefers-reduced-motion: no-preference){
+    @supports ((animation-timeline: view()) and (animation-range: entry)){
+      .reveal .card{
+        animation:card-rise linear both;
+        animation-timeline:view();
+        animation-range:entry 0% cover 38%;
+      }
+    }
+  }
+
   /* section head */
   .sec-head{display:flex;align-items:baseline;gap:14px;margin:30px 0 26px}
   .sec-head h2{font-family:'JetBrains Mono',monospace;font-size:.95rem;font-weight:700;color:var(--text);letter-spacing:.2px}
@@ -157,7 +185,7 @@
 <div class="grid-overlay"></div>
 
 <div class="wrap">
-  <nav>
+  <nav class="hero-anim">
     <div class="logo">she<span class="dot">.</span>deploys<span class="caret">_</span></div>
     <div class="projects">
       <button class="proj-btn" id="projBtn" aria-expanded="false" aria-haspopup="true">vibe-coded projects <span class="chevron">▾</span></button>
@@ -169,10 +197,10 @@
   </nav>
 
   <header>
-    <div class="prompt"><span class="usr">agi@shedeploys</span>:<span style="color:var(--a2)">~</span>$ <span class="cmd">cat ./writing --sort=newest</span></div>
-    <h1>she deploys<span class="cursor">.</span></h1>
-    <p class="tagline">Platform &amp; DevOps engineering — <b>notes from the pipeline</b>, one deploy at a time.</p>
-    <div class="socials">
+    <div class="prompt hero-anim"><span class="usr">agi@shedeploys</span>:<span style="color:var(--a2)">~</span>$ <span class="cmd">cat ./writing --sort=newest</span></div>
+    <h1 class="hero-anim">she deploys<span class="cursor">.</span></h1>
+    <p class="tagline hero-anim">Platform &amp; DevOps engineering — <b>notes from the pipeline</b>, one deploy at a time.</p>
+    <div class="socials hero-anim">
       <a href="https://www.linkedin.com/in/agapasieka">LinkedIn</a>
       <a href="https://github.com/agapasieka">GitHub</a>
       <a href="https://cv.shedeploys.dev">CV</a>
@@ -186,7 +214,7 @@
       <div class="count">8 posts</div>
     </div>
 
-    <div class="grid">
+    <div class="grid reveal">
       <a class="card" href="https://agnieszkapasieka.medium.com/the-security-guardrails-i-put-on-every-public-github-repo-5ae60074857e" target="_blank" rel="noopener">
         <span class="chip">CI/CD</span>
         <h3>The security guardrails I put on every public GitHub repo</h3>
