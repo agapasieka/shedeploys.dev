@@ -8,13 +8,6 @@
       "**/.*",
       "**/node_modules/**"
     ],
-    "redirects": [
-      {
-        "source": "/cv",
-        "destination": "https://cv.shedeploys.dev",
-        "type": 301
-      }
-    ],
     "headers": [
       {
         "source": "**/*.@(js|css|woff2)",
