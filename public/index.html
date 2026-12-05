@@ -90,14 +90,6 @@
   @keyframes blink{50%{opacity:0}}
   .tagline{font-size:clamp(1rem,2.4vw,1.35rem);color:var(--muted);max-width:560px;margin:22px auto 0;font-weight:400}
   .tagline b{color:var(--text);font-weight:600}
-  .socials{display:flex;gap:14px;justify-content:center;margin-top:34px;flex-wrap:wrap}
-  .socials a{
-    font-family:'JetBrains Mono',monospace;font-size:.84rem;font-weight:500;
-    color:var(--muted);text-decoration:none;
-    padding:9px 18px;border:1px solid var(--border);border-radius:10px;
-    display:inline-flex;align-items:center;gap:8px;transition:all .22s;background:rgba(255,255,255,.015)
-  }
-  .socials a:hover{color:var(--text);border-color:var(--border-glow);transform:translateY(-2px);box-shadow:0 8px 28px -12px var(--a2)}
 
   /* hero entrance — prompt -> headline -> tagline -> links rise in on load.
      Opt-in under no-preference so reduced-motion users get the static page;
@@ -109,7 +101,6 @@
     .prompt.hero-anim{animation-delay:.05s}
     h1.hero-anim{animation-delay:.16s}
     .tagline.hero-anim{animation-delay:.30s}
-    .socials.hero-anim{animation-delay:.44s}
   }
 
   /* cards reveal on scroll — each card fades + lifts as it enters the viewport.
@@ -174,6 +165,7 @@
   .foot-meta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
     font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--faint)}
   .foot-meta .grad-txt{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:700}
+  .foot-links{display:flex;gap:10px;flex-wrap:wrap}
   .coffee{display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;
     font-size:.8rem;font-weight:500;color:var(--muted);text-decoration:none;background:transparent;
     border:1px solid var(--border);padding:8px 15px;border-radius:999px;transition:all .2s}
@@ -200,10 +192,6 @@
     <div class="prompt hero-anim"><span class="usr">agi@shedeploys</span>:<span style="color:var(--a2)">~</span>$ <span class="cmd">cat ./writing --sort=newest</span></div>
     <h1 class="hero-anim">she deploys<span class="cursor" aria-hidden="true">&nbsp;</span></h1>
     <p class="tagline hero-anim">Platform &amp; DevOps engineering — <b>notes from the pipeline</b>, one deploy at a time.</p>
-    <div class="socials hero-anim">
-      <a href="https://www.linkedin.com/in/agapasieka">LinkedIn</a>
-      <a href="https://github.com/agapasieka">GitHub</a>
-    </div>
   </header>
 
   <section id="writing">
@@ -275,7 +263,11 @@
   <footer>
     <div class="foot-meta">
       <div>© 2026 Agi Pasieka · <span class="grad-txt">shedeploys.dev</span></div>
-      <a class="coffee" href="https://www.paypal.me/nohungrypetsuk" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+      <div class="foot-links">
+        <a class="coffee" href="https://www.linkedin.com/in/agapasieka" target="_blank" rel="noopener">LinkedIn</a>
+        <a class="coffee" href="https://github.com/agapasieka" target="_blank" rel="noopener">GitHub</a>
+        <a class="coffee" href="https://www.paypal.me/nohungrypetsuk" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+      </div>
     </div>
   </footer>
 </div>
