@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>shedeploys — Agi Pasieka</title>
+<meta name="description" content="Platform and DevOps engineering notes from Agi Pasieka: CI/CD, Kubernetes, Terraform and security guardrails, one deploy at a time.">
+<meta name="theme-color" content="#08080f">
+<link rel="canonical" href="https://shedeploys.dev/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shedeploys.dev/">
+<meta property="og:title" content="shedeploys — Agi Pasieka">
+<meta property="og:description" content="Platform and DevOps engineering notes, one deploy at a time.">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -159,6 +167,17 @@
   .card .meta .nm{color:var(--muted);font-weight:500}
   .card .read{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:500}
   .arrow{transition:transform .25s,color .25s}
+  /* drafts: not links yet, so no lift, no gradient border, dimmed */
+  .card.soon{border-style:dashed;background:transparent}
+  .card.soon:hover{transform:none;background:transparent}
+  .card.soon:hover::before{opacity:0}
+  .card.soon h3,.card.soon p{opacity:.6}
+  .card.soon .chip{color:var(--faint);background:transparent;border-color:var(--border)}
+
+  /* keyboard focus ring (mouse clicks don't show it) */
+  a:focus-visible,button:focus-visible{outline:2px solid var(--a3);outline-offset:3px;border-radius:10px}
+  .card:focus-visible{border-radius:16px}
+  @media (prefers-reduced-motion: reduce){.cursor{animation:none}}
 
   /* footer */
   footer{margin:72px 0 48px;padding-top:26px;border-top:1px solid var(--border)}
@@ -180,10 +199,10 @@
   <nav class="hero-anim">
     <div class="logo">she<span class="dot">.</span>deploys<span class="caret">_</span></div>
     <div class="projects">
-      <button class="proj-btn" id="projBtn" aria-expanded="false" aria-haspopup="true">vibe-coded projects <span class="chevron">▾</span></button>
-      <div class="proj-menu" id="projMenu" role="menu">
-        <a href="https://nohungrypets.co.uk" target="_blank" rel="noopener" role="menuitem">nohungrypets.co.uk</a>
-        <a href="https://contrizone.co.uk" target="_blank" rel="noopener" role="menuitem">contrizone.co.uk</a>
+      <button class="proj-btn" id="projBtn" aria-expanded="false" aria-controls="projMenu">vibe-coded projects <span class="chevron">▾</span></button>
+      <div class="proj-menu" id="projMenu">
+        <a href="https://nohungrypets.co.uk" target="_blank" rel="noopener">nohungrypets.co.uk</a>
+        <a href="https://contrizone.co.uk" target="_blank" rel="noopener">contrizone.co.uk</a>
       </div>
     </div>
   </nav>
@@ -198,7 +217,7 @@
     <div class="sec-head">
       <h2><span class="sym">//</span> latest writing</h2>
       <div class="rule"></div>
-      <div class="count">8 posts</div>
+      <div class="count">2 posts · 6 in draft</div>
     </div>
 
     <div class="grid reveal">
@@ -216,47 +235,48 @@
         <div class="byline"><span class="date">Nov 2026</span></div>
         <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
       </a>
-      <a class="card" href="#">
+      <article class="card soon">
         <span class="chip">Firebase</span>
         <h3>Host a blog like this on a budget</h3>
         <p>Ship a fast static site on Firebase Hosting with a custom domain and CI/CD — for about the price of a coffee a year.</p>
-        <div class="byline"><span class="date">Nov 2026</span></div>
-        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
-      </a>
-      <a class="card" href="#">
+        <div class="byline"><span class="date">Coming soon</span></div>
+        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">in draft</span></div>
+      </article>
+      <article class="card soon">
         <span class="chip">Kubernetes</span>
         <h3>Zero-downtime deploys with Argo Rollouts</h3>
         <p>Blue-green and canary strategies that let you ship on a Friday and actually sleep.</p>
-        <div class="byline"><span class="date">Nov 2026</span></div>
-        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
-      </a>
-      <a class="card" href="#">
+        <div class="byline"><span class="date">Coming soon</span></div>
+        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">in draft</span></div>
+      </article>
+      <article class="card soon">
         <span class="chip">Terraform</span>
         <h3>Taming Terraform state before it tames you</h3>
         <p>Remote backends, locking, and the workspace patterns I wish I'd set up on day one.</p>
-        <div class="byline"><span class="date">Oct 2026</span></div>
-        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
-      </a>      <a class="card" href="#">
+        <div class="byline"><span class="date">Coming soon</span></div>
+        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">in draft</span></div>
+      </article>
+      <article class="card soon">
         <span class="chip">Observability</span>
         <h3>Observability on a startup budget</h3>
         <p>Metrics, logs and traces that answer real questions without a six-figure bill.</p>
-        <div class="byline"><span class="date">Sep 2026</span></div>
-        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
-      </a>
-      <a class="card" href="#">
+        <div class="byline"><span class="date">Coming soon</span></div>
+        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">in draft</span></div>
+      </article>
+      <article class="card soon">
         <span class="chip">Helm</span>
         <h3>From YAML hell to a clean Helm chart</h3>
         <p>Templating without tears — values, helpers, and the structure that scales.</p>
-        <div class="byline"><span class="date">Sep 2026</span></div>
-        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
-      </a>
-      <a class="card" href="#">
+        <div class="byline"><span class="date">Coming soon</span></div>
+        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">in draft</span></div>
+      </article>
+      <article class="card soon">
         <span class="chip">Platform</span>
         <h3>Kubernetes for the anxious engineer</h3>
         <p>The mental model that finally made pods, services and ingress click for me.</p>
-        <div class="byline"><span class="date">Aug 2026</span></div>
-        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
-      </a>
+        <div class="byline"><span class="date">Coming soon</span></div>
+        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">in draft</span></div>
+      </article>
     </div>
   </section>
 
@@ -278,7 +298,7 @@
     b.addEventListener('click',function(e){e.stopPropagation();var o=m.classList.toggle('open');b.setAttribute('aria-expanded',o);});
     m.addEventListener('click',function(e){e.stopPropagation();});
     document.addEventListener('click',function(){m.classList.remove('open');b.setAttribute('aria-expanded','false');});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape'){m.classList.remove('open');b.setAttribute('aria-expanded','false');}});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('open')){m.classList.remove('open');b.setAttribute('aria-expanded','false');b.focus();}});
   })();
 </script>
 </body>
