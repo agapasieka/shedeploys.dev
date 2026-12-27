@@ -87,3 +87,19 @@ describe("bidi controls", () => {
     expect(normalizeClaim({ victim: "Evil‮gnp.exe", group: "G⁦x", discovered: "2026-12-22T12:00:00Z" }).victim).toBe("Evilgnp.exe");
   });
 });
+
+describe("bounded ids", () => {
+  it("keeps ids ≤150 chars and URL-safe for a 200-char multibyte victim", () => {
+    const id = claimId("漢".repeat(200), "Some Very Long Ransomware Group Name ".repeat(3));
+    expect(id.length).toBeLessThanOrEqual(150);
+    expect(id).toMatch(/^[A-Za-z0-9_-]+$/);
+  });
+  it("is deterministic and distinguishes long names", () => {
+    const a = claimId("a".repeat(200), "Qilin"), b = claimId("a".repeat(199) + "b", "Qilin");
+    expect(claimId("a".repeat(200), "Qilin")).toBe(a);
+    expect(a).not.toBe(b);
+  });
+  it("keeps ransomware.live's scheme for short names", () => {
+    expect(claimId("Blauer", "Global Secret Group")).toBe("QmxhdWVyQEdsb2JhbCBTZWNyZXQgR3JvdXA");
+  });
+});

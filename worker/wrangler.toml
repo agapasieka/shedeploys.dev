@@ -11,5 +11,6 @@ binding = "FEED"
 id = "REPLACE_WITH_FEED_NAMESPACE_ID"
 
 [triggers]
-# Every 30 min — ransomware.live caches for 30 min and asks not to poll faster.
-crons = ["*/30 * * * *"]
+# Every 30 min — ransomware.live (caches 30 min, asks not to poll faster) + news.
+# Every 6 h at :15 — HIBP breaches, in its own invocation (large download).
+crons = ["*/30 * * * *", "15 */6 * * *"]

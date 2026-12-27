@@ -32,6 +32,18 @@ function json(body, status, origin) {
   return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
+// In-isolate memo of the KV snapshot: requests landing on a warm isolate within 60s
+// share one KV read (the Cache API can't be relied on for *.workers.dev).
+const MEMO_MS = 60e3;
+const memo = new WeakMap();
+async function loadSnapshot(kv, now) {
+  const hit = memo.get(kv);
+  if (hit && now - hit.at < MEMO_MS && now >= hit.at) return hit.value;
+  const value = (await kv.get("snapshot", "json")) ?? {};
+  memo.set(kv, { at: +now, value });
+  return value;
+}
+
 /** @returns {Promise<Response>} */
 export async function handleRequest(request, env, now) {
   const origin = request.headers.get("Origin");
@@ -44,9 +56,9 @@ export async function handleRequest(request, env, now) {
   }
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, origin);
 
-  const kv = env.FEED;
-  const load = async (k) => (await kv.get(k, "json")) ?? [];
-  const meta = (await kv.get("meta", "json")) ?? { sources: {} };
+  const snap = await loadSnapshot(env.FEED, now);
+  const load = async (k) => snap[k] ?? [];
+  const meta = snap.meta ?? { sources: {} };
   const at = (s) => meta.sources?.[s]?.at || null;
   const { pathname } = new URL(request.url);
 

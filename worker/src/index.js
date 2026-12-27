@@ -1,21 +1,15 @@
 import { handleRequest } from "./api.js";
-import { refresh } from "./refresh.js";
+import { refresh, HIBP_CRON } from "./refresh.js";
+// Note: the entry module may only export handlers — workerd treats named exports as entrypoints.
 
 export default {
-  // Visitor requests only read KV (through the edge cache); they never trigger upstream fetches.
-  async fetch(request, env, ctx) {
-    if (request.method !== "GET") return handleRequest(request, env, new Date());
-    const cacheUrl = new URL(request.url);
-    cacheUrl.searchParams.set("__origin", request.headers.get("Origin") ?? "");
-    const key = new Request(cacheUrl.toString(), { method: "GET" });
-    const cache = caches.default;
-    const hit = await cache.match(key);
-    if (hit) return hit;
-    const res = await handleRequest(request, env, new Date());
-    if (res.status === 200) ctx.waitUntil(cache.put(key, res.clone()));
-    return res;
+  // Visitor requests only read the KV snapshot; they never trigger upstream fetches.
+  async fetch(request, env) {
+    return handleRequest(request, env, new Date());
   },
-  async scheduled(_event, env, ctx) {
-    ctx.waitUntil(refresh(env, new Date(), fetch));
+  // Every 30 min: ransomware.live + news. Every 6 h (own invocation, own CPU budget): HIBP.
+  async scheduled(event, env, ctx) {
+    const sources = event.cron === HIBP_CRON ? ["hibp"] : ["ransomware", "news"];
+    ctx.waitUntil(refresh(env, new Date(), fetch, sources));
   },
 };
