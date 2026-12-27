@@ -56,3 +56,5 @@ a.cy-row:hover{border-color:var(--border-glow);background:var(--card-hover)}
 .cy-removal a{color:var(--muted)}
 .tile .sub{display:block;font-family:"JetBrains Mono",monospace;font-size:.72rem;color:var(--faint);margin-top:2px}
 .cy-stale{margin-top:14px;font-size:.84rem;color:var(--a1);border-left:2px solid var(--a1);padding-left:12px;max-width:560px}
+.cy-countries .cy-countries-head{color:var(--faint);font-size:.72rem;border-bottom:1px solid var(--border);padding-bottom:6px}
+.cy-countries .cy-note{color:var(--faint);font-size:.7rem;margin-top:6px}
