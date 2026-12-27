@@ -154,3 +154,37 @@ firebase init hosting:github
 ## Wrap-up
 - Total cost: just the domain (~£10–15/yr). Hosting, SSL and CI/CD are free at this scale.
 - Next steps ideas: add more pages, pull posts from an RSS/Markdown source, add analytics.
+
+## Live cyberattacks feed (Cloudflare Worker)
+
+`worker/` is a Cloudflare Worker (free plan) that feeds the live cyberattacks widget and pages.
+
+- **Sources:** [Ransomware.live](https://ransomware.live) claims (non-commercial use, attribution
+  required, polled no faster than every 30 min), [Have I Been Pwned](https://haveibeenpwned.com)
+  breaches (CC BY 4.0), and RSS headlines from The Record, The Hacker News and DataBreaches.net.
+- **How it runs:** a cron trigger (`*/30 * * * *`) fetches the sources and stores trimmed JSON in
+  KV (`claims`, `breaches`, `headlines`, `meta`). Visitor requests only read KV — they never
+  trigger upstream fetches. If a source fails, the last good data is kept.
+- **Not a public API:** requests are only answered for shedeploys origins (site, Firebase preview
+  channels, localhost:5000), with display fields only.
+
+### One-time setup
+
+```bash
+npx wrangler login
+npx wrangler kv namespace create FEED --config worker/wrangler.toml   # paste the id into worker/wrangler.toml
+```
+
+Then add a repo secret `CLOUDFLARE_API_TOKEN` (Cloudflare dashboard → API Tokens → "Edit Cloudflare
+Workers" template). `.github/workflows/deploy-worker.yml` deploys on push to `main` when
+`worker/**` changes. After the first deploy, put the `*.workers.dev` URL in `public/js/config.js`.
+
+### Local development
+
+```bash
+npm install
+npx vitest run                                                  # unit tests
+npx wrangler dev --config worker/wrangler.toml --test-scheduled  # http://localhost:8787
+curl "http://localhost:8787/__scheduled?cron=*/30+*+*+*+*"        # run one refresh
+firebase emulators:start --only hosting                          # site on :5000 talks to :8787
+```

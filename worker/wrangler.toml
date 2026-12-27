@@ -1,0 +1,15 @@
+# Cloudflare Worker that feeds the live cyberattacks widget and pages.
+# Free plan: cron + KV. Upstream sources are fetched ONLY by the cron trigger.
+name = "shedeploys-feed"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "FEED"
+# Create with: npx wrangler kv namespace create FEED --config worker/wrangler.toml
+id = "REPLACE_WITH_FEED_NAMESPACE_ID"
+
+[triggers]
+# Every 30 min — ransomware.live caches for 30 min and asks not to poll faster.
+crons = ["*/30 * * * *"]
