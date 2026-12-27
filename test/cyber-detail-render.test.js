@@ -22,3 +22,14 @@ describe("renderClaim", () => {
     expect(root.textContent).toContain("Akira has made 1 claim in the last 7 days.");
   });
 });
+
+describe("HIBP wording", () => {
+  it("says HIBP lists a breach of the organisation, never that it confirms the claim", () => {
+    const root = document.createElement("main");
+    const hibp = { name: "Ex", title: "Example Corp", breachDate: "2026-12-01", addedDate: "2026-12-20T10:00:00.000Z", pwnCount: 84944, dataClasses: [], url: "https://haveibeenpwned.com/Breach/Ex" };
+    root.replaceChildren(...renderClaim({ ...data, hibp }, common));
+    const badge = root.querySelector(".cy-badge").textContent;
+    expect(badge).toBe("Have I Been Pwned lists a breach of this organisation · breached 1 Dec 2026 · 84,944 accounts ↗");
+    expect(root.textContent).not.toMatch(/Confirmed by/);
+  });
+});

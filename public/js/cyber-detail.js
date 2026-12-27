@@ -30,7 +30,8 @@ export function renderClaim({ claim: c, hibp, news, groupCount7d }, { h, relTime
     h("p", { class: "lede" }, "claimed by ", h("b", {}, c.group)),
     h("p", { class: "cy-disclaimer" }, "This is a claim published by a ransomware group on its leak site, collected by Ransomware.live. A claim is not confirmation that a breach happened."),
     hibp ? h("a", { class: "cy-badge", href: hibp.url, target: "_blank", rel: "noopener" },
-      `✓ Confirmed by Have I Been Pwned · ${Number(hibp.pwnCount).toLocaleString("en-GB")} accounts ↗`) : null,
+      // Worded as a listing, not a confirmation: the HIBP breach may not be the one this group claims.
+      `Have I Been Pwned lists a breach of this organisation · breached ${fmtDate(hibp.breachDate)} · ${Number(hibp.pwnCount).toLocaleString("en-GB")} accounts ↗`) : null,
     h("dl", { class: "cy-facts" }, ...facts.map(([k, v, sub]) =>
       h("div", { class: "tile" }, h("dt", {}, k), h("dd", { title: v }, v), sub ? h("small", { class: "sub" }, sub) : null))),
     h("p", { class: "cy-group" }, h("b", {}, c.group), ` has made ${groupCount7d} claim${groupCount7d === 1 ? "" : "s"} in the last 7 days.`),
