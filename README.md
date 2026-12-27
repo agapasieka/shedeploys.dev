@@ -175,8 +175,9 @@ npx wrangler login
 npx wrangler kv namespace create FEED --config worker/wrangler.toml   # paste the id into worker/wrangler.toml
 ```
 
-Then add a repo secret `CLOUDFLARE_API_TOKEN` (Cloudflare dashboard → API Tokens → "Edit Cloudflare
-Workers" template). `.github/workflows/deploy-worker.yml` deploys on push to `main` when
+Then create a GitHub environment `production` (Settings → Environments) with deployment branches
+restricted to `main`, and add `CLOUDFLARE_API_TOKEN` as an **environment** secret (Cloudflare
+dashboard → API Tokens → "Edit Cloudflare Workers" template). `.github/workflows/deploy-worker.yml` deploys on push to `main` when
 `worker/**` changes. After the first deploy, put the `*.workers.dev` URL in `public/js/config.js`.
 
 ### Local development

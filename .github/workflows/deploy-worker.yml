@@ -18,7 +18,11 @@ concurrency:
 
 jobs:
   deploy:
+    # Manual runs from other branches must not deploy with the production token.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    # Store CLOUDFLARE_API_TOKEN as a secret of this environment, restricted to main.
+    environment: production
     permissions:
       contents: read
     steps:
