@@ -82,7 +82,11 @@ async function initPage() {
     const renderList = () => {
       const list = filterClaims(claims, { group: $("fGroup").value, country: $("fCountry").value });
       $("claimsCount").textContent = `${list.length} claim${list.length === 1 ? "" : "s"}`;
-      if (!list.length) { $("claimsList").replaceChildren(h("li", { class: "cy-empty" }, "No claims match these filters.")); return; }
+      if (!list.length) {
+        const msg = claims.length ? "No claims match these filters." : "No ransomware claims in the last 7 days yet — the feed refreshes every 30 minutes.";
+        $("claimsList").replaceChildren(h("li", { class: "cy-empty" }, msg));
+        return;
+      }
       $("claimsList").replaceChildren(...list.slice(0, 300).map((c) => h("li", {},
         h("a", { class: "cy-row", href: `/cyberattacks/${encodeURIComponent(c.id)}` },
           h("span", { class: "t", title: c.victim }, c.victim, c.country ? ` ${flag(c.country)}` : ""),
@@ -130,8 +134,13 @@ async function startGlobe(claims, centroids, now, h, flag) {
     const counts = new Map();
     for (const c of claims) if (c.country) counts.set(c.country, (counts.get(c.country) ?? 0) + 1);
     const list = document.getElementById("countryList");
-    list.append(...[...counts].sort((a, b) => b[1] - a[1]).slice(0, 10)
-      .map(([code, n]) => h("li", {}, h("span", {}, `${flag(code)} ${regionName(code)}`), h("span", {}, String(n)))));
+    const top10 = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 10);
+    list.append(
+      h("li", { class: "cy-countries-head" }, h("span", {}, "most targeted countries · 7 days"), h("span", {}, "claims")),
+      ...(top10.length
+        ? top10.map(([code, n]) => h("li", {}, h("span", {}, `${flag(code)} ${regionName(code)}`), h("span", {}, String(n))))
+        : [h("li", { class: "cy-empty" }, "No claims to map yet.")]),
+      h("li", { class: "cy-note" }, "The 3D globe needs WebGL, which this browser has turned off."));
     list.hidden = false;
     canvas.hidden = true;
     return;
