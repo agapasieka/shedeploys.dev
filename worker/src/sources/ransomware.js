@@ -5,12 +5,29 @@ import { cleanText, getJson } from "../types.js";
 export const RECENT_URL = "https://api.ransomware.live/v2/recentvictims";
 const RL_PREFIX = "https://www.ransomware.live/";
 
-/** base64url (no padding) of UTF-8 "victim@group" — ransomware.live's own /id/ scheme. */
+const MAX_ID = 150;
+
+/** Two FNV-1a passes with different offsets → 16 hex chars (sync; ids must be computed in normalizeClaim). */
+function fnv64hex(bytes) {
+  let a = 0x811c9dc5, b = 0x050c5d1f;
+  for (const x of bytes) {
+    a = Math.imul(a ^ x, 0x01000193) >>> 0;
+    b = Math.imul(b ^ x, 0x01000193) >>> 0;
+  }
+  return a.toString(16).padStart(8, "0") + b.toString(16).padStart(8, "0");
+}
+
+/**
+ * base64url (no padding) of UTF-8 "victim@group" — ransomware.live's own /id/ scheme.
+ * Long or multibyte names would exceed URL/route limits, so ids over 150 chars become
+ * "h" + a deterministic hash (still URL-safe, still stable across fetches).
+ */
 export function claimId(victim, group) {
   const bytes = new TextEncoder().encode(`${victim}@${group}`);
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const id = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return id.length <= MAX_ID ? id : `h${fnv64hex(bytes)}${bytes.length.toString(36)}`;
 }
 
 const iso = (v) => {
@@ -46,5 +63,8 @@ export function normalizeClaim(raw) {
 export async function fetchClaims(fetchFn) {
   const data = await getJson(fetchFn, RECENT_URL);
   if (!Array.isArray(data)) throw new Error("ransomware.live: response is not an array");
-  return data.map(normalizeClaim).filter(Boolean);
+  const claims = data.map(normalizeClaim).filter(Boolean);
+  // A 200 whose records all fail to normalise means the schema changed — not a success.
+  if (data.length && !claims.length) throw new Error("ransomware.live: no valid records (schema changed?)");
+  return claims;
 }

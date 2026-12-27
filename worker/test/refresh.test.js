@@ -159,3 +159,35 @@ describe("canon recomposition", () => {
     expect(canon("Cafe​́ Ltd")).toBe(canon("Café Ltd"));
   });
 });
+
+describe("review fixes", () => {
+  it("treats a 200 whose records all fail to normalise as an error", async () => {
+    const FEED = kvStub();
+    const meta = await refresh({ FEED }, NOW, fetcher({ ransomware: [{ name: "renamed field", grp: "x" }] }));
+    expect(meta.sources.ransomware.ok).toBe(false);
+    expect(meta.sources.ransomware.error).toMatch(/no valid records/);
+  });
+
+  it("a failing KV write for one source does not lose the other sources' meta", async () => {
+    const FEED = kvStub();
+    const realPut = FEED.put.bind(FEED);
+    FEED.put = async (k, v) => { if (k === "headlines") throw new Error("kv down"); return realPut(k, v); };
+    await expect(refresh({ FEED }, NOW, fetcher({ ransomware: [raw("A Corp", "G", daysAgo(0.1))] }))).resolves.toBeTruthy();
+    expect(FEED.json("meta").sources.ransomware.ok).toBe(true);
+    expect(FEED.json("meta").sources.news.ok).toBe(false);
+  });
+
+  it("refreshes only the requested sources", async () => {
+    const calls = [];
+    await refresh({ FEED: kvStub() }, NOW, fetcher({ calls }), ["hibp"]);
+    expect(calls).toEqual([BREACHES_URL]);
+  });
+
+  it("writes a single snapshot key the API can read in one go", async () => {
+    const FEED = kvStub();
+    await refresh({ FEED }, NOW, fetcher({ ransomware: [raw("A Corp", "G", daysAgo(0.1))] }));
+    const snap = FEED.json("snapshot");
+    expect(Object.keys(snap).sort()).toEqual(["breaches", "claims", "headlines", "meta"]);
+    expect(snap.claims[0].victim).toBe("A Corp");
+  });
+});
