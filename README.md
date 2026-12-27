@@ -189,3 +189,18 @@ npx wrangler dev --config worker/wrangler.toml --test-scheduled  # http://localh
 curl "http://localhost:8787/__scheduled?cron=*/30+*+*+*+*"        # run one refresh
 firebase emulators:start --only hosting                          # site on :5000 talks to :8787
 ```
+
+### Pages and removals
+
+- Home page widget: latest 5 claims (`public/js/live-widget.js`); `/cyberattacks`: globe, stats,
+  filters, AI breach news, HIBP breaches; `/cyberattacks/<id>`: one claim (Firebase rewrite to
+  `public/cyberattack.html`, `noindex`).
+- Every claim page links to `/contact?topic=removal&ref=<id>`. Removal requests arrive by email and
+  are **approved by hand** — nothing is removed automatically. To remove an entry, add its claim id
+  (from the page URL), the victim name or the domain to the blocklist; it disappears on the next
+  30-minute run:
+
+```bash
+npx wrangler kv key get --binding FEED blocklist --config worker/wrangler.toml --remote   # current list
+npx wrangler kv key put --binding FEED blocklist '["<claim id>", "<victim name>"]' --config worker/wrangler.toml --remote
+```

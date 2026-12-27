@@ -37,3 +37,21 @@ a.cy-row:hover{border-color:var(--border-glow);background:var(--card-hover)}
 .cy-source a{color:var(--muted)}
 .cy-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:20px}
 @media(max-width:860px){.cy-cols{grid-template-columns:minmax(0,1fr)}}
+
+/* detail page */
+.cy-detail{max-width:820px}
+.cy-crumb{font-family:'JetBrains Mono',monospace;font-size:.8rem;margin-bottom:22px}
+.cy-crumb a{color:var(--muted);text-decoration:none}
+.cy-crumb a:hover{color:var(--text)}
+.cy-victim{overflow-wrap:anywhere}
+.cy-badge{display:inline-flex;margin-top:18px;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--a3);text-decoration:none;
+  border:1px solid rgba(58,199,255,.35);border-radius:999px;padding:7px 13px}
+.cy-badge:hover{background:rgba(58,199,255,.08)}
+.cy-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:26px 0 18px}
+.cy-facts dd{font-size:1.05rem}
+.cy-group{color:var(--muted);margin-bottom:10px}
+.cy-group b{color:var(--text)}
+.cy-actions{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 10px}
+.cy-removal{font-size:.88rem;color:var(--faint);margin-top:14px}
+.cy-removal a{color:var(--muted)}
+.tile .sub{display:block;font-family:"JetBrains Mono",monospace;font-size:.72rem;color:var(--faint);margin-top:2px}
