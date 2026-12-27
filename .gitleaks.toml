@@ -1,0 +1,8 @@
+# Keep gitleaks' default rules; allow only specific, intentionally public values.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Web3Forms access key — public by design (it only lets someone send a message to our inbox)"
+regexTarget = "match"
+regexes = ['''e06de062-0ad1-4b12-830e-c7fbf73cb200''']
