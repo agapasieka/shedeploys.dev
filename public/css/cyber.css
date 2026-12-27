@@ -55,3 +55,4 @@ a.cy-row:hover{border-color:var(--border-glow);background:var(--card-hover)}
 .cy-removal{font-size:.88rem;color:var(--faint);margin-top:14px}
 .cy-removal a{color:var(--muted)}
 .tile .sub{display:block;font-family:"JetBrains Mono",monospace;font-size:.72rem;color:var(--faint);margin-top:2px}
+.cy-stale{margin-top:14px;font-size:.84rem;color:var(--a1);border-left:2px solid var(--a1);padding-left:12px;max-width:560px}
