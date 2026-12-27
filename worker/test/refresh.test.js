@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { refresh, mergeClaims, applyBlocklist } from "../src/refresh.js";
+import { refresh, mergeClaims, applyBlocklist, canon } from "../src/refresh.js";
 import { RECENT_URL, claimId } from "../src/sources/ransomware.js";
 import { BREACHES_URL } from "../src/sources/hibp.js";
 import { NEWS_FEEDS } from "../src/sources/news.js";
@@ -145,5 +145,11 @@ describe("security hardening", () => {
     });
     await refresh({ FEED }, NOW, fetcher());
     expect(FEED.json("breaches").map((x) => x.name)).toEqual(["Stay"]);
+  });
+});
+
+describe("canon", () => {
+  it.each(["⁦", "‮", "️", "͏"])("strips invisible U+%s", (ch) => {
+    expect(canon(`Acme${ch} Holdings`)).toBe("acme holdings");
   });
 });

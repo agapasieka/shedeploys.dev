@@ -81,3 +81,9 @@ describe("fetchClaims", () => {
     await expect(fetchClaims(async () => new Response("{}"))).rejects.toThrow("not an array");
   });
 });
+
+describe("bidi controls", () => {
+  it("strips bidi override characters from displayed names", () => {
+    expect(normalizeClaim({ victim: "Evil‮gnp.exe", group: "G⁦x", discovered: "2026-12-22T12:00:00Z" }).victim).toBe("Evilgnp.exe");
+  });
+});

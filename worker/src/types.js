@@ -9,7 +9,8 @@ export const USER_AGENT = "shedeploys.dev-feed (+https://shedeploys.dev)";
 
 /** Trim, strip control characters, cap length. */
 export function cleanText(v, max = 300) {
-  return String(v ?? "").replace(/[\u0000-\u001f\u007f-\u009f]/g, "").trim().slice(0, max);
+  // Control chars and bidi embedding/override/isolate controls (text-spoofing in names).
+  return String(v ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u202A-\u202E\u2066-\u2069]/g, "").trim().slice(0, max);
 }
 
 /** Fetch JSON with a timeout; throws "HTTP <status>" on non-2xx. */
