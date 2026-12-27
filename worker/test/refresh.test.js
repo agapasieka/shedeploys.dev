@@ -153,3 +153,9 @@ describe("canon", () => {
     expect(canon(`Acme${ch} Holdings`)).toBe("acme holdings");
   });
 });
+
+describe("canon recomposition", () => {
+  it("recomposes after stripping an ignorable between a letter and a combining mark", () => {
+    expect(canon("Cafe​́ Ltd")).toBe(canon("Café Ltd"));
+  });
+});

@@ -21,7 +21,7 @@ const fresh = (iso, now, retention) => { const age = now - Date.parse(iso); retu
 
 /** One canonical form for blocklist entries and the fields they match. */
 export const canon = (s) => String(s ?? "").normalize("NFKC")
-  .replace(/[\p{Default_Ignorable_Code_Point}\p{Cf}]/gu, "").replace(/\s+/g, " ").trim().toLowerCase().replace(/^www\./, "");
+  .replace(/[\p{Default_Ignorable_Code_Point}\p{Cf}]/gu, "").normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase().replace(/^www\./, "");
 
 function blocker(blocklist) {
   const ids = new Set(blocklist.map(String));
