@@ -48,7 +48,11 @@ export function applyBlocklist(claims, blocklist) {
  * Cron job: refresh every source that is due, keep last good data on failure.
  * @returns {Promise<import("./types.js").Meta>}
  */
-export async function refresh(env, now, fetchFn) {
+// Must match worker/wrangler.toml [triggers].crons.
+export const HIBP_CRON = "15 */6 * * *";
+export const ALL_SOURCES = ["ransomware", "hibp", "news"];
+
+export async function refresh(env, now, fetchFn, sources = ALL_SOURCES) {
   const kv = env.FEED;
   const prev = (await kv.get("meta", "json")) ?? {};
   const meta = { sources: {
@@ -60,19 +64,20 @@ export async function refresh(env, now, fetchFn) {
   const nowIso = now.toISOString();
   const fail = (name, err) => { meta.sources[name] = { ...meta.sources[name], ok: false, error: String(err?.message ?? err).slice(0, 200) }; };
   const succeed = (name) => { meta.sources[name] = { ok: true, at: nowIso, error: "" }; };
+  const want = new Set(sources);
 
   // Claims — always re-apply the blocklist, so removals take effect on the next run.
   let incoming = [];
-  if (due(meta.sources.ransomware, now, RANSOMWARE_MIN_GAP)) {
+  if (want.has("ransomware") && due(meta.sources.ransomware, now, RANSOMWARE_MIN_GAP)) {
     try { incoming = await fetchClaims(fetchFn); succeed("ransomware"); } catch (e) { fail("ransomware", e); }
   }
-  const existing = (await kv.get("claims", "json")) ?? [];
-  await kv.put("claims", JSON.stringify(applyBlocklist(mergeClaims(existing, incoming, now), blocklist)));
+  const claims = applyBlocklist(mergeClaims((await kv.get("claims", "json")) ?? [], incoming, now), blocklist);
+  await kv.put("claims", JSON.stringify(claims));
 
   // Breaches — blocklist and window re-applied to stored data on every run.
   const b = blocker(blocklist);
   let breaches = (await kv.get("breaches", "json")) ?? [];
-  if (due(meta.sources.hibp, now, HIBP_MIN_GAP)) {
+  if (want.has("hibp") && due(meta.sources.hibp, now, HIBP_MIN_GAP)) {
     try { breaches = await fetchBreaches(fetchFn); succeed("hibp"); } catch (e) { fail("hibp", e); }
   }
   breaches = breaches
@@ -80,11 +85,12 @@ export async function refresh(env, now, fetchFn) {
     .sort(byNewest("addedDate"));
   await kv.put("breaches", JSON.stringify(breaches));
 
-  try {
+  let headlines = (await kv.get("headlines", "json")) ?? [];
+  if (want.has("news")) try {
     const latest = await fetchHeadlines(fetchFn);
-    const map = new Map(((await kv.get("headlines", "json")) ?? []).map((h) => [h.link, h]));
+    const map = new Map(headlines.map((h) => [h.link, h]));
     for (const h of latest) map.set(h.link, h);
-    const headlines = [...map.values()]
+    headlines = [...map.values()]
       .filter((h) => fresh(h.published, now, HEADLINE_RETENTION))
       .sort(byNewest("published"))
       .slice(0, HEADLINE_MAX);
@@ -92,6 +98,10 @@ export async function refresh(env, now, fetchFn) {
     succeed("news");
   } catch (e) { fail("news", e); }
 
+  // meta is written once per run (KV allows 1 write/s per key). HIBP's large download runs in
+  // its own cron invocation (see index.js), keeping each run well inside the 10 ms CPU budget.
   await kv.put("meta", JSON.stringify(meta));
+  // One key for the read API: a visitor request costs a single KV read.
+  await kv.put("snapshot", JSON.stringify({ claims, breaches, headlines, meta }));
   return meta;
 }

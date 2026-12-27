@@ -12,8 +12,8 @@ const breach = (title, domain) => ({ name: title, title, domain, breachDate: "20
 const ORIGIN = "https://shedeploys.dev";
 
 function env({ claims = [], headlines = [], breaches = [], ransomware = { ok: true, at: daysAgo(0.01), error: "" } } = {}) {
-  return { FEED: kvStub({ claims, headlines, breaches, meta: { sources: {
-    ransomware, hibp: { ok: true, at: daysAgo(0.2), error: "" }, news: { ok: true, at: daysAgo(0.02), error: "" } } } }) };
+  const meta = { sources: { ransomware, hibp: { ok: true, at: daysAgo(0.2), error: "" }, news: { ok: true, at: daysAgo(0.02), error: "" } } };
+  return { FEED: kvStub({ snapshot: { claims, headlines, breaches, meta } }) };
 }
 const get = (path, e, origin = ORIGIN, method = "GET") =>
   handleRequest(new Request(`https://feed.example${path}`, { method, headers: origin ? { Origin: origin } : {} }), e, NOW);
@@ -117,4 +117,35 @@ describe("enrichClaim", () => {
     expect(enrichClaim(claim("Y", "G", 1), { ...data, breaches: [breach("Blank", "")] }, NOW).hibp).toBeNull());
   it("skips news matching for victim names under 4 chars", () =>
     expect(enrichClaim(claim("Box", "G", 1), { ...data, headlines: [headline("Box hit by attack")] }, NOW).news).toEqual([]));
+});
+
+describe("KV read budget", () => {
+  it("serves repeated requests from one snapshot read within 60s", async () => {
+    const e = env({ claims: [claim("A Corp", "G", 1)] });
+    let gets = 0;
+    const realGet = e.FEED.get.bind(e.FEED);
+    e.FEED.get = async (...a) => { gets++; return realGet(...a); };
+    for (const p of ["/v1/feed", "/v1/claims", "/v1/news", "/v1/breaches", "/v1/claims/nope"]) await get(p, e);
+    expect(gets).toBe(1);
+    await handleRequest(new Request("https://feed.example/v1/feed", { headers: { Origin: ORIGIN } }), e, new Date(+NOW + 61e3));
+    expect(gets).toBe(2);
+  });
+});
+
+describe("scheduled routing", () => {
+  it("runs HIBP only on its own cron and the feeds on the 30-min cron", async () => {
+    const { default: worker } = await import("../src/index.js");
+    const { HIBP_CRON } = await import("../src/refresh.js");
+    expect(Object.keys(await import("../src/index.js"))).toEqual(["default"]);
+    const { readFileSync } = await import("node:fs");
+    const toml = readFileSync(new URL("../wrangler.toml", import.meta.url), "utf8");
+    expect(toml).toContain(`"${HIBP_CRON}"`);
+    const seen = [];
+    globalThis.fetch = async (url) => { seen.push(String(url)); return new Response("[]"); };
+    const waits = [];
+    const e = { FEED: kvStub() };
+    await worker.scheduled({ cron: HIBP_CRON }, e, { waitUntil: (p) => waits.push(p) });
+    await Promise.all(waits);
+    expect(seen).toEqual(["https://haveibeenpwned.com/api/v3/breaches"]);
+  });
 });
