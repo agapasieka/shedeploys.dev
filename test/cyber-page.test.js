@@ -46,3 +46,11 @@ describe("filterClaims", () => {
     expect(filterClaims(list, {})).toHaveLength(3);
   });
 });
+
+import { staleNotice } from "../public/js/cyber-page.js";
+describe("staleNotice", () => {
+  it("is empty while data is under 6 hours old", () => expect(staleNotice(ago(5), NOW)).toBe(""));
+  it("says plainly when the claims feed hasn't updated for over 6 hours", () =>
+    expect(staleNotice(ago(30), NOW)).toBe("The claims feed hasn't updated for 1d — Ransomware.live may be unavailable. Showing the last data we received."));
+  it("treats a missing timestamp as unknown, not stale", () => expect(staleNotice(null, NOW)).toBe(""));
+});

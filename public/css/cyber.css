@@ -37,3 +37,4 @@ a.cy-row:hover{border-color:var(--border-glow);background:var(--card-hover)}
 .cy-source a{color:var(--muted)}
 .cy-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:20px}
 @media(max-width:860px){.cy-cols{grid-template-columns:minmax(0,1fr)}}
+.cy-stale{margin-top:14px;font-size:.84rem;color:var(--a1);border-left:2px solid var(--a1);padding-left:12px;max-width:560px}

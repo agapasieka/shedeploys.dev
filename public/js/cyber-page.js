@@ -31,6 +31,16 @@ export function stats(claims, now) {
   };
 }
 
+/** Plain-language notice when the claims feed is over 6 h old; "" otherwise. */
+export function staleNotice(updatedAt, now) {
+  const t = Date.parse(updatedAt ?? "");
+  if (Number.isNaN(t)) return "";
+  const hrs = Math.floor((now - t) / 3600e3);
+  if (hrs < 6) return "";
+  const age = hrs < 24 ? `${hrs}h` : `${Math.floor(hrs / 24)}d`;
+  return `The claims feed hasn't updated for ${age} — Ransomware.live may be unavailable. Showing the last data we received.`;
+}
+
 export function filterClaims(claims, { group = "", country = "" } = {}) {
   return claims.filter((c) => (!group || c.group === group) && (!country || c.country === country));
 }
@@ -61,6 +71,8 @@ async function initPage() {
       topCountry: s.topCountry ? `${flag(s.topCountry)} ${regionName(s.topCountry)}` : "—" };
     for (const dd of document.querySelectorAll("[data-stat]")) { dd.textContent = show[dd.dataset.stat]; dd.title = dd.textContent; }
     if (claimsR.value.updatedAt) $("claimsSource").append(` · updated ${relTime(claimsR.value.updatedAt, now)}`);
+    const stale = staleNotice(claimsR.value.updatedAt, now);
+    if (stale) { $("staleNote").textContent = stale; $("staleNote").hidden = false; }
 
     const fill = (sel, values, label) => sel.append(...values.map((v) => h("option", { value: v }, label(v))));
     fill($("fGroup"), [...new Set(claims.map((c) => c.group))].sort((a, b) => a.localeCompare(b)), (v) => v);
