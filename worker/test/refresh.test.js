@@ -106,3 +106,44 @@ describe("refresh", () => {
     expect(FEED.json("claims").map((c) => c.victim)).toEqual(["Stay"]);
   });
 });
+
+describe("security hardening", () => {
+  it("drops future-dated claims and headlines beyond 1h clock skew", () => {
+    const out = mergeClaims([], [claim("Future", "G", new Date(+NOW + 5 * 3600e3).toISOString()), claim("Now", "G", daysAgo(0))], NOW);
+    expect(out.map((c) => c.victim)).toEqual(["Now"]);
+  });
+
+  it("drops future-dated headlines", async () => {
+    const future = rss.replace("Tue, 22 Dec 2026", "Tue, 22 Dec 2099");
+    const FEED = kvStub();
+    await refresh({ FEED }, NOW, async (url) => NEWS_FEEDS.some((f) => f.url === url) ? new Response(future)
+      : url === RECENT_URL ? new Response("[]") : new Response("[]"));
+    expect(FEED.json("headlines")).toEqual([]);
+  });
+
+  it("compares ids exactly (case-sensitive base64url)", () => {
+    const a = claim("A", "G", daysAgo(1));
+    expect(applyBlocklist([a], [a.id.toLowerCase()])).toHaveLength(a.id === a.id.toLowerCase() ? 0 : 1);
+    expect(applyBlocklist([a], [a.id])).toHaveLength(0);
+  });
+
+  it("canonicalises names: NFKC, zero-width chars, extra whitespace", () => {
+    const list = [claim("Acme  Holdings", "G", daysAgo(1)), claim("Ｂｅｔａ Ltd", "G", daysAgo(1))];
+    expect(applyBlocklist(list, [" acme​ holdings ", "beta ltd"])).toEqual([]);
+  });
+
+  it("matches a blocklisted domain", () => {
+    const list = [claim("Renamed Co", "G", daysAgo(1), { domain: "renamed.com" })];
+    expect(applyBlocklist(list, ["www.Renamed.com"])).toEqual([]);
+  });
+
+  it("applies the blocklist to stored breaches even when HIBP isn't due", async () => {
+    const b = (name) => ({ name, title: name, domain: "", breachDate: "2026-12-01", addedDate: daysAgo(2), pwnCount: 1, dataClasses: [], url: "" });
+    const FEED = kvStub({
+      breaches: [b("Gone"), b("Stay")], blocklist: ["gone"],
+      meta: { sources: { hibp: { ok: true, at: daysAgo(0.01), error: "" } } },
+    });
+    await refresh({ FEED }, NOW, fetcher());
+    expect(FEED.json("breaches").map((x) => x.name)).toEqual(["Stay"]);
+  });
+});

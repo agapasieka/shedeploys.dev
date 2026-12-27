@@ -11,23 +11,37 @@ const BREACH_WINDOW = 90 * DAY;
 const RANSOMWARE_MIN_GAP = 29 * 60e3;
 const HIBP_MIN_GAP = 6 * 3600e3;
 
+const CLOCK_SKEW = 3600e3;
+
 const emptySource = () => ({ ok: false, at: "", error: "" });
 const byNewest = (key) => (a, b) => Date.parse(b[key]) - Date.parse(a[key]);
 const due = (state, now, gap) => !state.at || now - Date.parse(state.at) >= gap;
+// Bounded both ways: a future-dated item (bad feed or clock) must not pin itself forever.
+const fresh = (iso, now, retention) => { const age = now - Date.parse(iso); return age >= -CLOCK_SKEW && age <= retention; };
+
+/** One canonical form for blocklist entries and the fields they match. */
+export const canon = (s) => String(s ?? "").normalize("NFKC")
+  .replace(/[\u00AD\u200B-\u200F\u2060\uFEFF]/g, "").replace(/\s+/g, " ").trim().toLowerCase().replace(/^www\./, "");
+
+function blocker(blocklist) {
+  const ids = new Set(blocklist.map(String));
+  const names = new Set(blocklist.map(canon).filter(Boolean));
+  return { ids, has: (v) => !!v && names.has(canon(v)) };
+}
 
 /** @returns {import("./types.js").Claim[]} */
 export function mergeClaims(existing, incoming, now) {
   const map = new Map(existing.map((c) => [c.id, c]));
   for (const c of incoming) map.set(c.id, c);
   return [...map.values()]
-    .filter((c) => now - Date.parse(c.discovered) <= CLAIM_RETENTION)
+    .filter((c) => fresh(c.discovered, now, CLAIM_RETENTION))
     .sort(byNewest("discovered"));
 }
 
-/** Blocklist entries are claim ids or lowercase victim names. */
+/** Blocklist entries are claim ids (exact), victim names or domains (canonicalised). */
 export function applyBlocklist(claims, blocklist) {
-  const set = new Set(blocklist.map((b) => String(b).toLowerCase()));
-  return claims.filter((c) => !set.has(c.id.toLowerCase()) && !set.has(c.victim.toLowerCase()));
+  const b = blocker(blocklist);
+  return claims.filter((c) => !b.ids.has(c.id) && !b.has(c.victim) && !b.has(c.domain));
 }
 
 /**
@@ -55,23 +69,23 @@ export async function refresh(env, now, fetchFn) {
   const existing = (await kv.get("claims", "json")) ?? [];
   await kv.put("claims", JSON.stringify(applyBlocklist(mergeClaims(existing, incoming, now), blocklist)));
 
+  // Breaches — blocklist and window re-applied to stored data on every run.
+  const b = blocker(blocklist);
+  let breaches = (await kv.get("breaches", "json")) ?? [];
   if (due(meta.sources.hibp, now, HIBP_MIN_GAP)) {
-    try {
-      const blocked = new Set(blocklist.map((b) => String(b).toLowerCase()));
-      const breaches = (await fetchBreaches(fetchFn))
-        .filter((b) => now - Date.parse(b.addedDate) <= BREACH_WINDOW && !blocked.has(b.title.toLowerCase()))
-        .sort(byNewest("addedDate"));
-      await kv.put("breaches", JSON.stringify(breaches));
-      succeed("hibp");
-    } catch (e) { fail("hibp", e); }
+    try { breaches = await fetchBreaches(fetchFn); succeed("hibp"); } catch (e) { fail("hibp", e); }
   }
+  breaches = breaches
+    .filter((x) => fresh(x.addedDate, now, BREACH_WINDOW) && !b.has(x.title) && !b.has(x.name) && !b.has(x.domain))
+    .sort(byNewest("addedDate"));
+  await kv.put("breaches", JSON.stringify(breaches));
 
   try {
-    const fresh = await fetchHeadlines(fetchFn);
+    const latest = await fetchHeadlines(fetchFn);
     const map = new Map(((await kv.get("headlines", "json")) ?? []).map((h) => [h.link, h]));
-    for (const h of fresh) map.set(h.link, h);
+    for (const h of latest) map.set(h.link, h);
     const headlines = [...map.values()]
-      .filter((h) => now - Date.parse(h.published) <= HEADLINE_RETENTION)
+      .filter((h) => fresh(h.published, now, HEADLINE_RETENTION))
       .sort(byNewest("published"))
       .slice(0, HEADLINE_MAX);
     await kv.put("headlines", JSON.stringify(headlines));
