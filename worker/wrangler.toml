@@ -8,7 +8,7 @@ workers_dev = true
 [[kv_namespaces]]
 binding = "FEED"
 # Create with: npx wrangler kv namespace create FEED --config worker/wrangler.toml
-id = "REPLACE_WITH_FEED_NAMESPACE_ID"
+id = "6a1d1b75348540719bb9cd26f6d5c243"
 
 [triggers]
 # Every 30 min — ransomware.live (caches 30 min, asks not to poll faster) + news.
