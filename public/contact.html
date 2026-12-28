@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — shedeploys</title>
+<meta name="description" content="Get in touch with Agi Pasieka at shedeploys.dev.">
+<meta name="theme-color" content="#08080f">
+<link rel="canonical" href="https://shedeploys.dev/contact">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css?v=2">
+<style>
+  .contact{max-width:640px}
+  .field{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+  .field label{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--muted)}
+  .field input,.field textarea{font:inherit;font-size:.95rem;color:var(--text);background:var(--bg-2);
+    border:1px solid var(--border);border-radius:10px;padding:11px 13px;transition:border-color .2s}
+  .field textarea{min-height:160px;resize:vertical}
+  .field input:focus-visible,.field textarea:focus-visible{outline:2px solid var(--a3);outline-offset:2px;border-color:var(--border-glow)}
+  .send{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;color:var(--text);cursor:pointer;
+    background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1px solid transparent;
+    border-radius:999px;padding:11px 22px;transition:box-shadow .2s,opacity .2s}
+  .send:hover{box-shadow:0 10px 30px -14px var(--a2)}
+  .send:disabled{opacity:.55;cursor:wait}
+  .status{margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:.84rem;color:var(--muted);min-height:1.4em}
+  .status[data-state="ok"]{color:var(--a3)}
+  .status[data-state="error"]{color:var(--a1)}
+  .hp{display:none}
+</style>
+</head>
+<body>
+<div class="bg-wrap"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grid-overlay"></div>
+
+<div class="wrap">
+  <nav>
+    <a class="logo" href="/">she<span class="dot">.</span>deploys<span class="caret">_</span></a>
+    <div class="projects">
+      <button class="proj-btn" id="projBtn" aria-expanded="false" aria-controls="projMenu">vibe-coded projects <span class="chevron">▾</span></button>
+      <div class="proj-menu" id="projMenu">
+        <a href="https://nohungrypets.co.uk" target="_blank" rel="noopener">nohungrypets.co.uk</a>
+        <a href="https://contrizone.co.uk" target="_blank" rel="noopener">contrizone.co.uk</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="contact">
+    <div class="sec-head">
+      <h2><span class="sym">//</span> contact</h2>
+      <div class="rule"></div>
+    </div>
+    <h1 class="page-title">Say hello</h1>
+    <p class="lede">Questions, ideas, or a correction to a cyberattack listing — send a message and I'll reply by email.</p>
+
+    <form id="contactForm" class="panel" style="margin-top:28px">
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" autocomplete="name" required maxlength="120">
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required maxlength="200">
+      </div>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" required maxlength="5000"></textarea>
+      </div>
+      <input type="hidden" name="ref">
+      <input type="checkbox" name="botcheck" class="hp" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="send" type="submit">send message →</button>
+      <p id="formStatus" class="status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <footer>
+    <div class="foot-meta">
+      <div>© 2026 Agi Pasieka · <span class="grad-txt">shedeploys.dev</span></div>
+      <div class="foot-links">
+        <a class="coffee" href="/contact">✉ contact</a>
+        <a class="coffee" href="https://www.paypal.me/nohungrypetsuk" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script type="module" src="/js/nav.js?v=1"></script>
+<script type="module" src="/js/contact.js?v=2"></script>
+</body>
+</html>

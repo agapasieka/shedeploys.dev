@@ -8,12 +8,8 @@
       "**/.*",
       "**/node_modules/**"
     ],
-    "redirects": [
-      {
-        "source": "/cv",
-        "destination": "https://cv.shedeploys.dev",
-        "type": 301
-      }
+    "rewrites": [
+      { "source": "/cyberattacks/**", "destination": "/cyberattack.html" }
     ],
     "headers": [
       {
