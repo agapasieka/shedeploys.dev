@@ -1,0 +1,7 @@
+[
+  {"Name":"ExampleCorp","Title":"Example Corp","Domain":"example.com","BreachDate":"2026-12-01","AddedDate":"2026-12-20T10:00:00Z","PwnCount":84944,"DataClasses":["Email addresses","Names"],"Description":"<a href=\"https://x\">Leaked</a>","IsSensitive":false,"IsSpamList":false,"IsFabricated":false,"IsRetired":false,"IsVerified":true},
+  {"Name":"Secret","Title":"Secret Site","Domain":"secret.example","BreachDate":"2026-12-01","AddedDate":"2026-12-20T10:00:00Z","PwnCount":10,"DataClasses":[],"IsSensitive":true,"IsSpamList":false,"IsFabricated":false,"IsRetired":false},
+  {"Name":"Spam","Title":"Spam List","Domain":"","BreachDate":"2026-12-01","AddedDate":"2026-12-20T10:00:00Z","PwnCount":10,"DataClasses":[],"IsSensitive":false,"IsSpamList":true,"IsFabricated":false,"IsRetired":false},
+  {"Name":"Fake","Title":"Fake","Domain":"","BreachDate":"2026-12-01","AddedDate":"2026-12-20T10:00:00Z","PwnCount":10,"DataClasses":[],"IsSensitive":false,"IsSpamList":false,"IsFabricated":true,"IsRetired":false},
+  {"Name":"Old","Title":"Old","Domain":"","BreachDate":"2026-12-01","AddedDate":"2026-12-20T10:00:00Z","PwnCount":10,"DataClasses":[],"IsSensitive":false,"IsSpamList":false,"IsFabricated":false,"IsRetired":true}
+]

@@ -21,3 +21,6 @@ firebase-debug.*.log
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# wrangler local state (contains fetched data — never commit)
+.wrangler/
