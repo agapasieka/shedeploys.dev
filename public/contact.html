@@ -15,10 +15,10 @@
   .contact{max-width:640px}
   .field{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
   .field label{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:var(--muted)}
-  .field input,.field select,.field textarea{font:inherit;font-size:.95rem;color:var(--text);background:var(--bg-2);
+  .field input,.field textarea{font:inherit;font-size:.95rem;color:var(--text);background:var(--bg-2);
     border:1px solid var(--border);border-radius:10px;padding:11px 13px;transition:border-color .2s}
   .field textarea{min-height:160px;resize:vertical}
-  .field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{outline:2px solid var(--a3);outline-offset:2px;border-color:var(--border-glow)}
+  .field input:focus-visible,.field textarea:focus-visible{outline:2px solid var(--a3);outline-offset:2px;border-color:var(--border-glow)}
   .send{font-family:'JetBrains Mono',monospace;font-size:.88rem;font-weight:600;color:var(--text);cursor:pointer;
     background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1px solid transparent;
     border-radius:999px;padding:11px 22px;transition:box-shadow .2s,opacity .2s}
@@ -64,13 +64,6 @@
         <input id="email" name="email" type="email" autocomplete="email" required maxlength="200">
       </div>
       <div class="field">
-        <label for="topic">Topic</label>
-        <select id="topic" name="topic">
-          <option value="general">General</option>
-          <option value="removal">Cyberattack listing — correction or removal</option>
-        </select>
-      </div>
-      <div class="field">
         <label for="message">Message</label>
         <textarea id="message" name="message" required maxlength="5000"></textarea>
       </div>
@@ -93,6 +86,6 @@
 </div>
 
 <script type="module" src="/js/nav.js?v=1"></script>
-<script type="module" src="/js/contact.js?v=1"></script>
+<script type="module" src="/js/contact.js?v=2"></script>
 </body>
 </html>

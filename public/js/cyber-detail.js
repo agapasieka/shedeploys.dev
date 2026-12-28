@@ -43,7 +43,7 @@ export function renderClaim({ claim: c, hibp, news, groupCount7d }, { h, relTime
     h("p", { class: "cy-actions" },
       h("a", { class: "coffee", href: c.url, target: "_blank", rel: "noopener" }, "Full record on Ransomware.live →")),
     h("p", { class: "cy-removal" }, "Listed in error or want this removed? → ",
-      h("a", { href: `/contact?topic=removal&ref=${encodeURIComponent(c.id)}` }, "contact")),
+      h("a", { href: `/contact?ref=${encodeURIComponent(c.id)}` }, "contact")),
     h("p", { class: "cy-source" }, attribution("ransomware"), hibp ? " · " : null, hibp ? attribution("hibp") : null),
   ].filter(Boolean);
 }

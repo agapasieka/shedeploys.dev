@@ -3,31 +3,27 @@
 export const ACCESS_KEY = "e06de062-0ad1-4b12-830e-c7fbf73cb200";
 const ENDPOINT = "https://api.web3forms.com/submit";
 
-const SUBJECTS = {
-  general: "shedeploys.dev contact — General",
-  removal: "shedeploys.dev contact — Cyberattack listing: correction or removal",
-};
+const SUBJECT = "shedeploys.dev contact";
+const LISTING_SUBJECT = "shedeploys.dev contact — re: cyberattack listing";
 const REF_RE = /^[A-Za-z0-9_-]{1,200}$/;
 
-/** @returns {{topic: "general"|"removal", ref: string}} */
+/** ?ref=<listing id> arrives from a cyberattack detail page. @returns {{ref: string}} */
 export function readPrefill(search) {
-  const p = new URLSearchParams(search);
-  const topic = p.get("topic") === "removal" ? "removal" : "general";
-  const ref = p.get("ref") || "";
-  return { topic, ref: REF_RE.test(ref) ? ref : "" };
+  const ref = new URLSearchParams(search).get("ref") || "";
+  return { ref: REF_RE.test(ref) ? ref : "" };
 }
 
 /** @returns {FormData} */
 export function buildSubmission(fields, accessKey) {
-  const topic = fields.topic === "removal" ? "removal" : "general";
+  const ref = fields.ref && REF_RE.test(fields.ref) ? fields.ref : "";
   const fd = new FormData();
   fd.set("access_key", accessKey);
-  fd.set("subject", SUBJECTS[topic]);
+  fd.set("subject", ref ? LISTING_SUBJECT : SUBJECT);
   fd.set("from_name", fields.name);
   fd.set("replyto", fields.email);
   fd.set("email", fields.email);
   fd.set("message", fields.message);
-  if (fields.ref && REF_RE.test(fields.ref)) fd.set("ref", fields.ref);
+  if (ref) fd.set("ref", ref);
   return fd;
 }
 
@@ -38,7 +34,6 @@ function init() {
   const button = form.querySelector('button[type="submit"]');
   const f = form.elements; // not form.name: that is the <form>'s own name attribute
   const prefill = readPrefill(location.search);
-  f.topic.value = prefill.topic;
   f.ref.value = prefill.ref;
 
   const show = (msg, ok) => {
@@ -58,7 +53,6 @@ function init() {
       const body = buildSubmission({
         name: f.name.value.trim(),
         email: f.email.value.trim(),
-        topic: f.topic.value,
         message: f.message.value.trim(),
         ref: f.ref.value,
       }, ACCESS_KEY);

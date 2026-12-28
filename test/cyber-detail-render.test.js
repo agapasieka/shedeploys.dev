@@ -18,7 +18,7 @@ describe("renderClaim", () => {
   it("links removal to the pre-filled contact form", () => {
     const root = document.createElement("main");
     root.replaceChildren(...renderClaim(data, common));
-    expect(root.querySelector(".cy-removal a").getAttribute("href")).toBe("/contact?topic=removal&ref=QQ");
+    expect(root.querySelector(".cy-removal a").getAttribute("href")).toBe("/contact?ref=QQ");
     expect(root.textContent).toContain("Akira has made 1 claim in the last 7 days.");
   });
 });
