@@ -174,6 +174,45 @@
   .card.soon h3,.card.soon p{opacity:.6}
   .card.soon .chip{color:var(--faint);background:transparent;border-color:var(--border)}
 
+  /* writing + live cyberattacks layout: 2 card columns | feed column */
+  .writing-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
+  .writing-layout .grid{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:860px){.writing-layout{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:560px){.writing-layout .grid{grid-template-columns:1fr}}
+
+  /* live cyberattacks widget */
+  .live{position:sticky;top:24px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 18px 16px}
+  @media(max-width:860px){.live{position:static}}
+  .live-head{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+  .live-head h3{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:700;letter-spacing:1px;color:var(--text)}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--a1);box-shadow:0 0 0 0 rgba(255,95,158,.6);flex:none}
+  .live-note{font-size:.78rem;color:var(--muted);margin:-4px 0 12px}
+  .live-list{list-style:none;display:flex;flex-direction:column;gap:6px;min-height:300px}
+  .live-row{display:block;text-decoration:none;color:inherit;padding:10px 11px;border-radius:10px;border:1px solid transparent;transition:background .2s,border-color .2s}
+  .live-row:hover{background:var(--card-hover);border-color:var(--border)}
+  .lv-top{display:flex;align-items:center;gap:7px;min-width:0}
+  .lv-victim{font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .lv-flag{flex:none;font-size:.9rem}
+  .lv-new{flex:none;margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:700;letter-spacing:.6px;color:var(--a1);border:1px solid rgba(255,95,158,.4);border-radius:999px;padding:1px 6px}
+  .lv-meta{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lv-meta b{color:var(--muted);font-weight:500}
+  .lv-chip{font-size:.62rem;color:var(--a2);border:1px solid rgba(178,92,255,.25);border-radius:999px;padding:0 6px;margin-left:4px}
+  .live-skel{height:52px;border-radius:10px;background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.06),rgba(255,255,255,.03));background-size:200% 100%}
+  .live-empty{font-size:.85rem;color:var(--muted);padding:12px 4px}
+  .live-all{display:block;text-align:center;margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:500;color:var(--text);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:9px 12px;transition:all .2s}
+  .live-all:hover{border-color:var(--border-glow);box-shadow:0 8px 24px -14px var(--a2)}
+  .live-foot{margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--faint);display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:space-between}
+  .live-foot a{color:var(--muted)}
+  .live-age.stale{color:var(--a1)}
+  @keyframes lv-pulse{0%{box-shadow:0 0 0 0 rgba(255,95,158,.55)}70%{box-shadow:0 0 0 8px rgba(255,95,158,0)}100%{box-shadow:0 0 0 0 rgba(255,95,158,0)}}
+  @keyframes lv-in{from{opacity:0;transform:translateY(-10px)}}
+  @keyframes lv-shimmer{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion: no-preference){
+    .live-dot{animation:lv-pulse 2s infinite}
+    .live-row.enter{animation:lv-in .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+    .live-skel{animation:lv-shimmer 1.4s linear infinite}
+  }
+
   /* keyboard focus ring (mouse clicks don't show it) */
   a:focus-visible,button:focus-visible{outline:2px solid var(--a3);outline-offset:3px;border-radius:10px}
   .card:focus-visible{border-radius:16px}
@@ -220,6 +259,7 @@
       <div class="count">3 posts · 5 in draft</div>
     </div>
 
+    <div class="writing-layout">
     <div class="grid reveal">
       <a class="card" href="https://agnieszkapasieka.medium.com/the-security-guardrails-i-put-on-every-public-github-repo-5ae60074857e" target="_blank" rel="noopener">
         <span class="chip">CI/CD</span>
@@ -278,6 +318,17 @@
         <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">in draft</span></div>
       </article>
     </div>
+
+    <aside class="live" aria-labelledby="liveTitle" aria-busy="true">
+      <div class="live-head"><span class="live-dot" aria-hidden="true"></span><h3 id="liveTitle">LIVE CYBERATTACKS</h3></div>
+      <p class="live-note" id="liveNote" hidden></p>
+      <ol class="live-list" id="liveList">
+        <li class="live-skel"></li><li class="live-skel"></li><li class="live-skel"></li><li class="live-skel"></li><li class="live-skel"></li>
+      </ol>
+      <a class="live-all" href="/cyberattacks">see all cyberattacks →</a>
+      <div class="live-foot"><span id="liveSource"></span><span class="live-age" id="liveAge"></span></div>
+    </aside>
+    </div>
   </section>
 
   <footer>
@@ -300,5 +351,6 @@
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('open')){m.classList.remove('open');b.setAttribute('aria-expanded','false');b.focus();}});
   })();
 </script>
+<script type="module" src="/js/live-widget.js?v=1"></script>
 </body>
 </html>
