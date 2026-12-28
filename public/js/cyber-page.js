@@ -51,7 +51,7 @@ const regionName = (code) => {
 };
 
 async function initPage() {
-  const { h, relTime, flag, getJson, attribution } = await import("./cyber-common.js?v=1");
+  const { h, relTime, flag, getJson, attribution } = await import("./cyber-common.js?v=2");
   const $ = (id) => document.getElementById(id);
   const now = new Date();
   const unavailable = (el) => el.replaceChildren(h("li", { class: "cy-empty" }, "Unavailable right now."));

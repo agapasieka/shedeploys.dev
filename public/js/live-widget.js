@@ -1,5 +1,5 @@
 // Home page "● LIVE CYBERATTACKS" widget: latest 5 ransomware claims, real pace.
-import { relTime, flag, mergeFeed, h, getJson, attribution } from "./cyber-common.js?v=1";
+import { relTime, flag, mergeFeed, h, getJson, attribution } from "./cyber-common.js?v=2";
 
 const POLL_MS = 60_000;
 const TICK_MS = 30_000;
@@ -13,6 +13,7 @@ const sourceSlot = document.getElementById("liveSource");
 const age = document.getElementById("liveAge");
 
 let shown = [];       // items currently rendered (with .id)
+const seenIds = new Set(); // every id shown this visit, so NEW never repeats
 let mode = null;      // "claims" | "breaches"
 let updatedAt = null;
 let lastFetch = 0;
@@ -25,7 +26,7 @@ function claimRow(c) {
         h("span", { class: "lv-victim", title: c.victim }, c.victim),
         c.country ? h("span", { class: "lv-flag", title: c.country, "aria-label": c.country }, flag(c.country)) : null),
       h("div", { class: "lv-meta" },
-        "claimed by ", h("b", {}, c.group), " · ",
+        "claimed by ", h("b", { title: c.group }, c.group), " · ",
         h("time", { datetime: c.discovered, "data-iso": c.discovered }, relTime(c.discovered)),
         c.sector ? h("span", { class: "lv-chip" }, c.sector) : null)));
 }
@@ -75,13 +76,15 @@ async function load() {
     updatedAt = data.updatedAt;
     note.hidden = mode !== "breaches";
     note.textContent = mode === "breaches" ? "Live claims feed paused — showing recently confirmed breaches." : "";
-    const { added } = mergeFeed(modeChanged ? [] : shown, items);
+    if (modeChanged) seenIds.clear();
+    const { added, changed } = mergeFeed(modeChanged ? [] : shown, items, seenIds);
     if (!items.length) {
       list.replaceChildren(h("li", { class: "live-empty" }, "No recent cyberattacks to show."));
-    } else if (!loaded || modeChanged || added.size || items.length !== shown.length) {
+    } else if (!loaded || modeChanged || changed) {
       render(items, added, !loaded || modeChanged);
     }
     shown = items;
+    for (const it of items) seenIds.add(it.id);
     loaded = true;
   } catch {
     if (!loaded) list.replaceChildren(h("li", { class: "live-empty" }, "Feed unavailable right now."));

@@ -25,6 +25,14 @@ describe("flag", () => {
     expect(flag("ZZZ")).toBe("");
     expect(flag(undefined)).toBe("");
   });
+  it("shows the UK flag for the non-ISO code UK", () => expect(flag("UK")).toBe("🇬🇧"));
+  it("returns empty for user-assigned or unknown codes instead of boxed letters", () => {
+    for (const code of ["ZZ", "XX", "AA", "QO", "XK"]) expect(flag(code)).toBe("");
+  });
+  it("still flags EU and UN", () => {
+    expect(flag("EU")).toBe("🇪🇺");
+    expect(flag("UN")).toBe("🇺🇳");
+  });
 });
 
 describe("mergeFeed", () => {
@@ -35,7 +43,20 @@ describe("mergeFeed", () => {
     expect([...out.added].sort()).toEqual(["c", "d", "x"]);
   });
   it("adds nothing when the feed hasn't changed", () => {
-    expect(mergeFeed([c("a")], [c("a")]).added.size).toBe(0);
+    const out = mergeFeed([c("a")], [c("a")]);
+    expect(out.added.size).toBe(0);
+    expect(out.changed).toBe(false);
+  });
+  it("does not re-mark an item already seen earlier in the visit", () => {
+    const seen = new Set(["a", "b", "old"]);
+    const out = mergeFeed([c("a"), c("b")], [c("old"), c("a"), c("b")], seen);
+    expect(out.added.size).toBe(0);
+    expect(out.changed).toBe(true);
+  });
+  it("reports a reorder with no new items as changed", () => {
+    const out = mergeFeed([c("a"), c("b")], [c("b"), c("a")]);
+    expect(out.added.size).toBe(0);
+    expect(out.changed).toBe(true);
   });
 });
 
