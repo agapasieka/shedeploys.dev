@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>shedeploys — Agi Pasieka</title>
+<meta name="description" content="Platform and DevOps engineering notes from Agi Pasieka: CI/CD, Kubernetes, Terraform and security guardrails, one deploy at a time.">
+<meta name="theme-color" content="#08080f">
+<link rel="canonical" href="https://shedeploys.dev/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shedeploys.dev/">
+<meta property="og:title" content="shedeploys — Agi Pasieka">
+<meta property="og:description" content="Platform and DevOps engineering notes, one deploy at a time.">
+<meta property="og:image" content="https://shedeploys.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="she deploys: Platform &amp; DevOps engineering, notes from the pipeline">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shedeploys.dev/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -159,6 +172,56 @@
   .card .meta .nm{color:var(--muted);font-weight:500}
   .card .read{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:500}
   .arrow{transition:transform .25s,color .25s}
+  /* drafts: not links yet, so no lift, no gradient border, dimmed */
+  .card.soon{border-style:dashed;background:transparent}
+  .card.soon:hover{transform:none;background:transparent}
+  .card.soon:hover::before{opacity:0}
+  .card.soon h3,.card.soon p{opacity:.6}
+  .card.soon .chip{color:var(--faint);background:transparent;border-color:var(--border)}
+
+  /* writing + live cyberattacks layout: 2 card columns | feed column */
+  .writing-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:start}
+  .writing-layout .grid{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:860px){.writing-layout{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:560px){.writing-layout .grid{grid-template-columns:1fr}}
+
+  /* live cyberattacks widget */
+  .live{position:sticky;top:24px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 18px 16px}
+  @media(max-width:860px){.live{position:static}}
+  .live-head{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+  .live-head h3{font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:700;letter-spacing:1px;color:var(--text)}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--a1);box-shadow:0 0 0 0 rgba(255,95,158,.6);flex:none}
+  .live-note{font-size:.78rem;color:var(--muted);margin:-4px 0 12px}
+  .live-list{list-style:none;display:flex;flex-direction:column;gap:6px;min-height:300px}
+  .live-row{display:block;text-decoration:none;color:inherit;padding:10px 11px;border-radius:10px;border:1px solid transparent;transition:background .2s,border-color .2s}
+  .live-row:hover{background:var(--card-hover);border-color:var(--border)}
+  .lv-top{display:flex;align-items:center;gap:7px;min-width:0}
+  .lv-victim{font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .lv-flag{flex:none;font-size:.9rem}
+  .lv-new{flex:none;margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:700;letter-spacing:.6px;color:var(--a1);border:1px solid rgba(255,95,158,.4);border-radius:999px;padding:1px 6px}
+  .lv-meta{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lv-meta b{color:var(--muted);font-weight:500}
+  .lv-chip{font-size:.62rem;color:var(--a2);border:1px solid rgba(178,92,255,.25);border-radius:999px;padding:0 6px;margin-left:4px}
+  .live-skel{height:52px;border-radius:10px;background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.06),rgba(255,255,255,.03));background-size:200% 100%}
+  .live-empty{font-size:.85rem;color:var(--muted);padding:12px 4px}
+  .live-all{display:block;text-align:center;margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:.8rem;font-weight:500;color:var(--text);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:9px 12px;transition:all .2s}
+  .live-all:hover{border-color:var(--border-glow);box-shadow:0 8px 24px -14px var(--a2)}
+  .live-foot{margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:.68rem;color:var(--faint);display:flex;flex-wrap:wrap;gap:4px 8px;justify-content:space-between}
+  .live-foot a{color:var(--muted)}
+  .live-age.stale{color:var(--a1)}
+  @keyframes lv-pulse{0%{box-shadow:0 0 0 0 rgba(255,95,158,.55)}70%{box-shadow:0 0 0 8px rgba(255,95,158,0)}100%{box-shadow:0 0 0 0 rgba(255,95,158,0)}}
+  @keyframes lv-in{from{opacity:0;transform:translateY(-10px)}}
+  @keyframes lv-shimmer{to{background-position:-200% 0}}
+  @media (prefers-reduced-motion: no-preference){
+    .live-dot{animation:lv-pulse 2s infinite}
+    .live-row.enter{animation:lv-in .45s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+    .live-skel{animation:lv-shimmer 1.4s linear infinite}
+  }
+
+  /* keyboard focus ring (mouse clicks don't show it) */
+  a:focus-visible,button:focus-visible{outline:2px solid var(--a3);outline-offset:3px;border-radius:10px}
+  .card:focus-visible{border-radius:16px}
+  @media (prefers-reduced-motion: reduce){.cursor{animation:none}}
 
   /* footer */
   footer{margin:72px 0 48px;padding-top:26px;border-top:1px solid var(--border)}
@@ -180,10 +243,10 @@
   <nav class="hero-anim">
     <div class="logo">she<span class="dot">.</span>deploys<span class="caret">_</span></div>
     <div class="projects">
-      <button class="proj-btn" id="projBtn" aria-expanded="false" aria-haspopup="true">vibe-coded projects <span class="chevron">▾</span></button>
-      <div class="proj-menu" id="projMenu" role="menu">
-        <a href="https://nohungrypets.co.uk" target="_blank" rel="noopener" role="menuitem">nohungrypets.co.uk</a>
-        <a href="https://contrizone.co.uk" target="_blank" rel="noopener" role="menuitem">contrizone.co.uk</a>
+      <button class="proj-btn" id="projBtn" aria-expanded="false" aria-controls="projMenu">vibe-coded projects <span class="chevron">▾</span></button>
+      <div class="proj-menu" id="projMenu">
+        <a href="https://nohungrypets.co.uk" target="_blank" rel="noopener">nohungrypets.co.uk</a>
+        <a href="https://contrizone.co.uk" target="_blank" rel="noopener">contrizone.co.uk</a>
       </div>
     </div>
   </nav>
@@ -198,9 +261,10 @@
     <div class="sec-head">
       <h2><span class="sym">//</span> latest writing</h2>
       <div class="rule"></div>
-      <div class="count">8 posts</div>
+      <div class="count">3 posts · 5 in draft</div>
     </div>
 
+    <div class="writing-layout">
     <div class="grid reveal">
       <a class="card" href="https://agnieszkapasieka.medium.com/the-security-guardrails-i-put-on-every-public-github-repo-5ae60074857e" target="_blank" rel="noopener">
         <span class="chip">CI/CD</span>
@@ -216,47 +280,59 @@
         <div class="byline"><span class="date">Nov 2026</span></div>
         <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
       </a>
-      <a class="card" href="#">
+      <a class="card" href="https://agnieszkapasieka.medium.com/firebase-hosting-a-custom-domain-and-ci-cd-for-the-price-of-a-domain-144d1c02d2dc?source=friends_link&amp;sk=6c4639516254dd3020a500a4671ed6c9" target="_blank" rel="noopener">
         <span class="chip">Firebase</span>
         <h3>Host a blog like this on a budget</h3>
-        <p>Ship a fast static site on Firebase Hosting with a custom domain and CI/CD — for about the price of a coffee a year.</p>
-        <div class="byline"><span class="date">Nov 2026</span></div>
+        <p>Ship a fast static site on Firebase Hosting with a custom domain and CI/CD — for just the price of a domain.</p>
+        <div class="byline"><span class="date">Dec 2026</span></div>
         <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
       </a>
-      <a class="card" href="#">
+      <article class="card soon">
         <span class="chip">Kubernetes</span>
         <h3>Zero-downtime deploys with Argo Rollouts</h3>
         <p>Blue-green and canary strategies that let you ship on a Friday and actually sleep.</p>
-        <div class="byline"><span class="date">Nov 2026</span></div>
-        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
-      </a>
-      <a class="card" href="#">
+        <div class="byline"><span class="date">Coming soon</span></div>
+        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">in draft</span></div>
+      </article>
+      <article class="card soon">
         <span class="chip">Terraform</span>
         <h3>Taming Terraform state before it tames you</h3>
         <p>Remote backends, locking, and the workspace patterns I wish I'd set up on day one.</p>
-        <div class="byline"><span class="date">Oct 2026</span></div>
-        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
-      </a>      <a class="card" href="#">
+        <div class="byline"><span class="date">Coming soon</span></div>
+        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">in draft</span></div>
+      </article>
+      <article class="card soon">
         <span class="chip">Observability</span>
         <h3>Observability on a startup budget</h3>
         <p>Metrics, logs and traces that answer real questions without a six-figure bill.</p>
-        <div class="byline"><span class="date">Sep 2026</span></div>
-        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
-      </a>
-      <a class="card" href="#">
+        <div class="byline"><span class="date">Coming soon</span></div>
+        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">in draft</span></div>
+      </article>
+      <article class="card soon">
         <span class="chip">Helm</span>
         <h3>From YAML hell to a clean Helm chart</h3>
         <p>Templating without tears — values, helpers, and the structure that scales.</p>
-        <div class="byline"><span class="date">Sep 2026</span></div>
-        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
-      </a>
-      <a class="card" href="#">
+        <div class="byline"><span class="date">Coming soon</span></div>
+        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">in draft</span></div>
+      </article>
+      <article class="card soon">
         <span class="chip">Platform</span>
-        <h3>Kubernetes for the anxious engineer</h3>
-        <p>The mental model that finally made pods, services and ingress click for me.</p>
-        <div class="byline"><span class="date">Aug 2026</span></div>
-        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">read <span class="arrow">→</span></span></div>
-      </a>
+        <h3>Building a local Kubernetes platform</h3>
+        <p>Three kind clusters, Argo CD and GitOps on a laptop: a real platform setup to practise on, for £0.</p>
+        <div class="byline"><span class="date">Coming soon</span></div>
+        <div class="meta"><span class="nm">Agi Pasieka</span><span class="read">in draft</span></div>
+      </article>
+    </div>
+
+    <aside class="live" aria-labelledby="liveTitle" aria-busy="true">
+      <div class="live-head"><span class="live-dot" aria-hidden="true"></span><h3 id="liveTitle">LIVE CYBERATTACKS</h3></div>
+      <p class="live-note" id="liveNote" hidden></p>
+      <ol class="live-list" id="liveList">
+        <li class="live-skel"></li><li class="live-skel"></li><li class="live-skel"></li><li class="live-skel"></li><li class="live-skel"></li>
+      </ol>
+      <a class="live-all" href="/cyberattacks">see all cyberattacks →</a>
+      <div class="live-foot"><span id="liveSource"></span><span class="live-age" id="liveAge"></span></div>
+    </aside>
     </div>
   </section>
 
@@ -264,8 +340,7 @@
     <div class="foot-meta">
       <div>© 2026 Agi Pasieka · <span class="grad-txt">shedeploys.dev</span></div>
       <div class="foot-links">
-        <a class="coffee" href="https://www.linkedin.com/in/agapasieka" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="coffee" href="https://github.com/agapasieka" target="_blank" rel="noopener">GitHub</a>
+        <a class="coffee" href="/contact">✉ contact</a>
         <a class="coffee" href="https://www.paypal.me/nohungrypetsuk" target="_blank" rel="noopener">☕ Buy me a coffee</a>
       </div>
     </div>
@@ -278,8 +353,9 @@
     b.addEventListener('click',function(e){e.stopPropagation();var o=m.classList.toggle('open');b.setAttribute('aria-expanded',o);});
     m.addEventListener('click',function(e){e.stopPropagation();});
     document.addEventListener('click',function(){m.classList.remove('open');b.setAttribute('aria-expanded','false');});
-    document.addEventListener('keydown',function(e){if(e.key==='Escape'){m.classList.remove('open');b.setAttribute('aria-expanded','false');}});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('open')){m.classList.remove('open');b.setAttribute('aria-expanded','false');b.focus();}});
   })();
 </script>
+<script type="module" src="/js/live-widget.js?v=1"></script>
 </body>
 </html>

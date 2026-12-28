@@ -8,6 +8,9 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "rewrites": [
+      { "source": "/cyberattacks/**", "destination": "/cyberattack.html" }
+    ],
     "headers": [
       {
         "source": "**/*.@(js|css|woff2)",

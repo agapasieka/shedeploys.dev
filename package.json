@@ -1,0 +1,13 @@
+{
+  "name": "shedeploys-dev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

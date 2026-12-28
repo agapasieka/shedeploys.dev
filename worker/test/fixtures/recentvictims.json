@@ -1,0 +1,30 @@
+[
+  {
+    "activity": "Manufacturing",
+    "attackdate": "2026-12-20T10:00:00.000000+00:00",
+    "claim_url": "http://exampleexampleexampleexampleexampleexampleexample.onion/post/1",
+    "country": "us",
+    "data_size": "408 GB",
+    "description": "Website: www.example.com | Revenue: $100 Million",
+    "discovered": "2026-12-22T18:54:24.278929+00:00",
+    "domain": "www.Example.com",
+    "group": "Example Group",
+    "press": null,
+    "ransom": null,
+    "screenshot": "https://images.ransomware.live/victims/0000.png",
+    "url": "https://www.ransomware.live/id/RXhhbXBsZSBDb3JwQEV4YW1wbGUgR3JvdXA=",
+    "victim": "  Example Corp\u0007 "
+  },
+  {
+    "activity": "",
+    "attackdate": "",
+    "country": "",
+    "discovered": "2026-12-22T12:00:00+00:00",
+    "domain": "",
+    "group": "Qilin",
+    "url": "http://evil.example/phish",
+    "victim": "Müller & Söhne"
+  },
+  { "victim": "", "group": "Akira", "discovered": "2026-12-22T12:00:00+00:00" },
+  { "victim": "Acme GmbH", "group": "Akira", "discovered": "not a date" }
+]
