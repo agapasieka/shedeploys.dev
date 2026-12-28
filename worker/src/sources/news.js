@@ -13,14 +13,23 @@ const AI_TERMS = /artificial intelligence|machine learning|\bLLMs?\b|chatgpt|ope
 export const isAiRelated = (text) => AI_UPPER.test(text) || AI_TERMS.test(text);
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+// Strip until nothing changes: one pass can leave fragments of nested tags.
+function stripTags(s) {
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(/<[^>]*>/g, "");
+  } while (s !== prev);
+  return s;
+}
 function decode(s) {
-  return s
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/<[^>]*>/g, "")
+  const text = stripTags(s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1"))
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m)
-    .replace(/<[^>]*>/g, "");
+    .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m);
+  // Entity-encoded tags only appear after decoding. Headlines are plain text,
+  // so drop them, then any stray brackets.
+  return stripTags(text).replace(/[<>]/g, "");
 }
 const tag = (item, name) => {
   const m = item.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)</${name}>`, "i"));

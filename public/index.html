@@ -200,7 +200,7 @@
   .lv-flag{flex:none;font-size:.9rem}
   .lv-new{flex:none;margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:700;letter-spacing:.6px;color:var(--a1);border:1px solid rgba(255,95,158,.4);border-radius:999px;padding:1px 6px}
   .lv-meta{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--faint);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .lv-meta b{color:var(--muted);font-weight:500}
+  .lv-meta b{color:var(--muted);font-weight:500;display:inline-block;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
   .lv-chip{font-size:.62rem;color:var(--a2);border:1px solid rgba(178,92,255,.25);border-radius:999px;padding:0 6px;margin-left:4px}
   .live-skel{height:52px;border-radius:10px;background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.06),rgba(255,255,255,.03));background-size:200% 100%}
   .live-empty{font-size:.85rem;color:var(--muted);padding:12px 4px}
@@ -356,6 +356,6 @@
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('open')){m.classList.remove('open');b.setAttribute('aria-expanded','false');b.focus();}});
   })();
 </script>
-<script type="module" src="/js/live-widget.js?v=1"></script>
+<script type="module" src="/js/live-widget.js?v=2"></script>
 </body>
 </html>

@@ -14,16 +14,29 @@ export function relTime(iso, now = new Date()) {
 }
 
 /** ISO-2 → regional-indicator flag; "" for anything else. */
+const FLAG_ALIASES = { UK: "GB" };
+// User-assigned ISO ranges have no flag emoji and render as boxed letters.
+const NO_FLAG = /^(AA|Q[M-Z]|X[A-Z]|ZZ)$/;
+let regionNames;
+try { regionNames = new Intl.DisplayNames(["en"], { type: "region" }); } catch { regionNames = null; }
+
 export function flag(code) {
   if (!/^[A-Z]{2}$/.test(code ?? "")) return "";
-  return String.fromCodePoint(...[...code].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+  const cc = FLAG_ALIASES[code] ?? code;
+  if (NO_FLAG.test(cc)) return "";
+  if (regionNames && regionNames.of(cc) === cc) return "";
+  return String.fromCodePoint(...[...cc].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 }
 
-/** Latest 5 from incoming; `added` = ids not shown before. */
-export function mergeFeed(current, incoming) {
-  const seen = new Set(current.map((c) => c.id));
+/**
+ * Latest 5 from incoming. `added` = ids never seen this visit (`seen` defaults to
+ * the ids currently shown); `changed` = the shown list differs, in content or order.
+ */
+export function mergeFeed(current, incoming, seen = new Set(current.map((c) => c.id))) {
   const items = incoming.slice(0, 5);
-  return { items, added: new Set(items.filter((c) => !seen.has(c.id)).map((c) => c.id)) };
+  const added = new Set(items.filter((c) => !seen.has(c.id)).map((c) => c.id));
+  const changed = items.length !== current.length || items.some((c, i) => c.id !== current[i].id);
+  return { items, added, changed };
 }
 
 const SAFE_HREF = /^(https?:\/\/|\/(?!\/))/i;

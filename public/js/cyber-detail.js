@@ -49,7 +49,7 @@ export function renderClaim({ claim: c, hibp, news, groupCount7d }, { h, relTime
 }
 
 async function initDetail() {
-  const { h, relTime, flag, attribution } = await import("./cyber-common.js?v=1");
+  const { h, relTime, flag, attribution } = await import("./cyber-common.js?v=2");
   const root = document.getElementById("detail");
   const id = idFromPath(location.pathname);
 
