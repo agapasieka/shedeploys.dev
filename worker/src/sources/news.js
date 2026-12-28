@@ -20,7 +20,10 @@ function decode(s) {
     .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
     .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m)
-    .replace(/<[^>]*>/g, "");
+    .replace(/<[^>]*>/g, "")
+    // Tags can be nested or entity-encoded; a single pass can leave fragments
+    // like "<script". Headlines are plain text, so drop any leftover brackets.
+    .replace(/[<>]/g, "");
 }
 const tag = (item, name) => {
   const m = item.match(new RegExp(`<${name}\\b[^>]*>([\\s\\S]*?)</${name}>`, "i"));

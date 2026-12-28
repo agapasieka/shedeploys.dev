@@ -27,6 +27,13 @@ describe("parseRss", () => {
       '<pubDate>Tue, 22 Dec 2026 08:00:00 +0000</pubDate><description>Also: AI news roundup</description></item></channel></rss>';
     expect(parseRss(x, "X")[0].ai).toBe(false);
   });
+  it("leaves no angle brackets from nested or entity-encoded tags", () => {
+    const x = '<rss><channel><item><title>&lt;scr&lt;script&gt;ipt&gt;alert(1)&lt;/script&gt; Breach at <b>Acme</b></title>' +
+      '<link>https://a.example/p</link><pubDate>Tue, 22 Dec 2026 08:00:00 +0000</pubDate></item></channel></rss>';
+    const [i] = parseRss(x, "X");
+    expect(i.title).not.toMatch(/[<>]/);
+    expect(i.title).toContain("Breach at Acme");
+  });
   it("unwraps CDATA and strips tags", () => {
     const [i] = parseRss(xml("thehackernews.xml"), "The Hacker News");
     expect(i.title).toBe("Prompt injection flaw in Copilot exposes secrets");
