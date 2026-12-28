@@ -85,7 +85,11 @@ jobs:
       - name: Claude review (verdict only — no merge, no write token)
         uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Same subscription token as claude-review.yml (no ANTHROPIC_API_KEY secret exists).
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # The action refuses bot actors by default. Allow only our Renovate App;
+          # the job's `if:` already limits it to that bot's same-repo major PRs.
+          allowed_bots: agapasieka-renovate
           # Default GITHUB_TOKEN only (read + comment). Not the App token.
           github_token: ${{ github.token }}
           # Narrow allowlist: no arbitrary shell/curl; WebFetch pinned to GitHub
