@@ -98,10 +98,12 @@ async function initPage() {
     $("fCountry").addEventListener("change", renderList);
     renderList();
 
-    if (centroidsR.status === "fulfilled") startGlobe(claims, centroidsR.value, now, h, flag);
   } else {
     unavailable($("claimsList"));
   }
+  // The globe spins even when claims are unavailable — it just has no markers.
+  const mapped = claimsR.status === "fulfilled" ? claimsR.value.claims ?? [] : [];
+  if (centroidsR.status === "fulfilled") startGlobe(mapped, centroidsR.value, now, h, flag);
 
   // AI breach news
   if (newsR.status === "fulfilled") {
@@ -127,43 +129,52 @@ async function initPage() {
 async function startGlobe(claims, centroids, now, h, flag) {
   const canvas = document.getElementById("globe");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const probe = document.createElement("canvas");
-  const webgl = !!(probe.getContext("webgl2") || probe.getContext("webgl"));
-  if (!webgl) {
-    // No WebGL: a plain top-10 country list instead of the globe.
-    const counts = new Map();
-    for (const c of claims) if (c.country) counts.set(c.country, (counts.get(c.country) ?? 0) + 1);
-    const list = document.getElementById("countryList");
-    const top10 = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 10);
-    list.append(
-      h("li", { class: "cy-countries-head" }, h("span", {}, "most targeted countries · 7 days"), h("span", {}, "claims")),
-      ...(top10.length
-        ? top10.map(([code, n]) => h("li", {}, h("span", {}, `${flag(code)} ${regionName(code)}`), h("span", {}, String(n))))
-        : [h("li", { class: "cy-empty" }, "No claims to map yet.")]),
-      h("li", { class: "cy-note" }, "The 3D globe needs WebGL, which this browser has turned off."));
-    list.hidden = false;
-    canvas.hidden = true;
-    return;
-  }
-  const { default: createGlobe } = await import("../vendor/cobe-2.2.1.js");
   const recent = new Set(claims.filter((c) => now - Date.parse(c.discovered) <= DAY).map((c) => c.country));
   const byLoc = new Map(Object.entries(centroids).map(([k, v]) => [v.join(","), k]));
   const markers = markersFromClaims(claims, centroids, now).map((m) => ({
     ...m, color: recent.has(byLoc.get(m.location.join(","))) ? [1, 0.37, 0.62] : [0.7, 0.36, 1],
   }));
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let width = canvas.offsetWidth;
+  const size = () => Math.round(canvas.offsetWidth * dpr);
   let phi = 0.6;
-  const globe = createGlobe(canvas, {
-    devicePixelRatio: dpr, width: width * dpr, height: width * dpr, phi, theta: 0.28,
-    dark: 1, diffuse: 1.4, mapSamples: 20000, mapBrightness: 10, mapBaseBrightness: 0.04,
-    baseColor: [0.36, 0.3, 0.56], markerColor: [0.7, 0.36, 1], glowColor: [0.42, 0.24, 0.62],
-    markers, markerElevation: 0.02,
-  });
-  addEventListener("resize", () => {
-    width = canvas.offsetWidth;
-    globe.update({ width: width * dpr, height: width * dpr });
-  });
+  const theta = 0.28;
+
+  const probe = document.createElement("canvas");
+  const webgl = !!(probe.getContext("webgl2") || probe.getContext("webgl"));
+  let globe;
+  if (webgl) {
+    const { default: createGlobe } = await import("../vendor/cobe-2.2.1.js");
+    globe = createGlobe(canvas, {
+      devicePixelRatio: dpr, width: size(), height: size(), phi, theta,
+      dark: 1, diffuse: 1.4, mapSamples: 20000, mapBrightness: 10, mapBaseBrightness: 0.04,
+      baseColor: [0.36, 0.3, 0.56], markerColor: [0.7, 0.36, 1], glowColor: [0.42, 0.24, 0.62],
+      markers, markerElevation: 0.02,
+    });
+  } else if (canvas.getContext("2d")) {
+    // No WebGL (e.g. Chrome with graphics acceleration off): same globe drawn with Canvas 2D.
+    const [{ createGlobe2D }, dots] = await Promise.all([
+      import("./globe2d.js?v=1"),
+      fetch("/data/land-dots.json").then((r) => r.json()).catch(() => []),
+    ]);
+    canvas.width = size(); canvas.height = size();
+    globe = createGlobe2D(canvas, { dots, markers, phi, theta });
+  } else {
+    // Last resort: a plain list of the most targeted countries.
+    const counts = new Map();
+    for (const c of claims) if (c.country) counts.set(c.country, (counts.get(c.country) ?? 0) + 1);
+    const top10 = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const list = document.getElementById("countryList");
+    list.append(
+      h("li", { class: "cy-countries-head" }, h("span", {}, "most targeted countries · 7 days"), h("span", {}, "claims")),
+      ...(top10.length
+        ? top10.map(([code, n]) => h("li", {}, h("span", {}, `${flag(code)} ${regionName(code)}`), h("span", {}, String(n))))
+        : [h("li", { class: "cy-empty" }, "No claims to map yet.")]));
+    list.hidden = false;
+    canvas.hidden = true;
+    return;
+  }
+
+  addEventListener("resize", () => globe.update({ width: size(), height: size() }));
   if (reduced) return;
   const spin = () => {
     if (document.visibilityState === "visible") { phi += 0.003; globe.update({ phi }); }
