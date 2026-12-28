@@ -47,7 +47,7 @@ something you'd be happy to show.
   changed file.
 - New third-party origins (scripts, fonts, iframes) need a reason. They're the main risk
   on a static page. Libraries are vendored in `public/vendor/` (sources in its README).
-- The README's second half is a blog draft. Edit it as prose, not as docs.
+- The README links to the published Medium write-up of how the site was built. Keep its setup steps in step with that article.
 
 ## Checking changes
 - `npm test` (Vitest) covers the site JS and the Worker.
