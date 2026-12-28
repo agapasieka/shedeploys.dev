@@ -9,13 +9,48 @@
       "**/node_modules/**"
     ],
     "rewrites": [
-      { "source": "/cyberattacks/**", "destination": "/cyberattack.html" }
+      {
+        "source": "/cyberattacks/**",
+        "destination": "/cyberattack.html"
+      }
     ],
     "headers": [
       {
+        "source": "**",
+        "headers": [
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+          },
+          {
+            "key": "Cross-Origin-Opener-Policy",
+            "value": "same-origin"
+          },
+          {
+            "key": "Content-Security-Policy-Report-Only",
+            "value": "default-src 'self'; script-src 'self' 'sha256-ZZtWvZbMzZARS65iCWgz7NbwBNgSoJn4MFbit4YziZo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://shedeploys-feed.info-shedeploys.workers.dev https://api.web3forms.com http://localhost:8787; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; frame-ancestors 'none'"
+          }
+        ]
+      },
+      {
         "source": "**/*.@(js|css|woff2)",
         "headers": [
-          { "key": "Cache-Control", "value": "public, max-age=604800" }
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
         ]
       }
     ]
